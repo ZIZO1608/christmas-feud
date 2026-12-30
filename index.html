@@ -103,7 +103,7 @@ h1,h2{font-family:var(--disp);font-weight:400;line-height:1.1}
 #scene.zoom{transform:scale(15);transition:transform 2.6s cubic-bezier(.6,0,.9,.5)}
 .house{position:absolute;inset:17vh 7vw 7vh;background:#7d1526;display:grid;grid-template-rows:1fr 1fr 1.05fr;gap:2.4vh;padding:4vh 2.2vw 0}
 .house::before{content:"";position:absolute;inset:-5vh -2vw auto;height:6.4vh;background:var(--snow);border-radius:3vh 3vh 1.4vh 1.4vh}
-.floor{display:grid;grid-template-columns:repeat(8,1fr);gap:1.4vw}
+.floor{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:1.2vw}
 .win{position:relative;background:#3b0912;border:.55vh solid #fff8ea;border-radius:50% 50% 0 0/26% 26% 0 0;overflow:hidden;display:grid;align-content:end;justify-items:center}
 .win svg{height:11vh;display:block;opacity:0;transform:translateY(60%);transition:.35s cubic-bezier(.3,1.6,.5,1)}
 .win img{position:absolute;inset:0;height:calc(100% - 1.4em);width:100%;object-fit:cover;object-position:50% 25%;display:block;opacity:0;transition:.35s}.win.lit img{opacity:1}
@@ -112,6 +112,7 @@ h1,h2{font-family:var(--disp);font-weight:400;line-height:1.1}
 #time{font:400 2.6rem/1 var(--disp);min-width:1.8em;padding:.12em .2em;text-align:center;border-radius:10px;background:var(--snow);color:var(--ink);direction:ltr}#time.hot{background:var(--berry);color:#fff}
 #star{display:flex;align-items:center;gap:22px;text-align:start}#star svg,#star img{width:15vh;height:15vh;object-fit:cover;object-position:50% 25%;border-radius:50%;background:#ffd569;border:5px solid var(--snow)}#star b{display:block;font:400 clamp(1.8rem,3.4vw,3.4rem)/1.05 var(--disp)}#star span{font-weight:700;font-size:1.25rem}
 .win b{font:400 clamp(1rem,1.9vw,2.3rem)/1.5 var(--disp);width:100%;text-align:center;background:var(--snow);color:var(--ink);opacity:0}
+.win b.long{font-size:clamp(.7rem,1.15vw,1.4rem);line-height:2.48;white-space:nowrap}
 .win.lit{background:#ffd569}.win.lit svg,.win.lit b{opacity:1;transform:none}
 .ground{position:relative}
 .door{position:absolute;bottom:0;left:50%;width:10vw;height:88%;margin-left:-5vw;background:#ffdf86;border:.7vh solid var(--snow);border-bottom:0;border-radius:5vw 5vw 0 0;overflow:hidden;perspective:60vw}
@@ -2652,7 +2653,9 @@ let busy='',callT;
 function call(kind,small,big,ms,then,who){disarm();clearTimeout(callT);busy=kind;const c=$('call');c.className=kind==='guess'?'drum':'';c.style.setProperty('--k',kind==='guess'?(turn()?'#1b7389':'#a81a2e'):'#7d1526');$('face').hidden=!who;$('face').innerHTML=who?pic(who):'';c.children[1].textContent=small;c.children[2].textContent=big;c.hidden=false;push();
 callT=setTimeout(()=>{uncall();then&&then();push()},ms)}
 function uncall(){clearTimeout(callT);busy='';$('call').hidden=true}
-const GUESTS=[...new Map(RAW.slice(0,21).flatMap(r=>r.slice(2)).map(a=>[a[0],{en:a[0],ar:a[1]}])).values()].sort((a,b)=>a.en<b.en?-1:1);
+/* guests who are not an answer in any question yet: they still get a window and a phone button */
+const MORE=[['Silva','سيلفا'],['Garbis Thomas','غاربيس توماس']];
+const GUESTS=[...new Map([...RAW.slice(0,21).flatMap(r=>r.slice(2)),...MORE].map(a=>[a[0],{en:a[0],ar:a[1]}])).values()].sort((a,b)=>a.en<b.en?-1:1);
 const nameQ=()=>S.q.a.every(a=>GUESTS.some(g=>g.en===a.en));
 function guess(t,id){const g=GUESTS.find(x=>x.en===id);if($('game').hidden||busy||turn()!==t||!g||S.tried.includes(id)||!nameQ())return;snd.drum();call('guess',T().says(S.teams[t]),tx(g)+(lang==='ar'?'؟':'?'),1900,()=>{const i=S.q.a.findIndex(a=>a.en===id);i<0?wrong(id):open(i)},g)}
 function buzzIn(t){if($('game').hidden||busy||S.phase!=='face'||S.buzz!==null)return;snap();S.buzz=t;S.fg=[null,null];snd.press();draw()}
@@ -2728,7 +2731,7 @@ $('adr').textContent=origin();$('otherip').hidden=!(info&&info.ips.length>1&&/^(
 function lobby(){stopIntro();if(!net)return begin();place='lobby';show('lobby');lobbyDraw();push()}
 function begin(){newRound();startRound()}
 
-/* the opening, played on "We Wish You a Merry Christmas": the first 16 notes light 16 windows */
+/* the opening, played on "We Wish You a Merry Christmas": each of the first notes lights one window */
 let iT=[],snowOn=false;
 const TUNE=[[294,1],[392,1],[392,.5],[440,.5],[392,.5],[370,.5],[330,1],[330,1],[330,1],[440,1],[440,.5],[494,.5],[440,.5],[392,.5],[370,1],[294,1],[294,1],[494,1],[494,.5],[523,.5],[494,.5],[440,.5],[392,1],[330,1],[294,.5],[294,.5],[330,1],[440,1],[370,1],[392,2]];
 const COAT=['#c22439','#1b7389','#0d6b58','#a8620d'];
@@ -2737,10 +2740,10 @@ return `<svg viewBox="0 0 100 100"><path d="M8 100Q10 64 50 64T92 100Z" fill="${
 const pic=g=>info&&info.photos&&info.photos.includes(g.en.toLowerCase())?`<img src="/photo?n=${encodeURIComponent(g.en.toLowerCase())}" alt="">`:person(GUESTS.indexOf(g));
 function snow(){const c=$('snow'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const f=Array.from({length:130},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*3.4}));snowOn=true;(function go(){if(!snowOn)return;x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff8ea';x.beginPath();f.forEach(o=>{o.y+=o.r*.5;o.x+=Math.sin(o.y/50+o.r)*.5;if(o.y>c.height)o.y=-5;x.moveTo(o.x,o.y);x.arc(o.x,o.y,o.r,0,7)});x.fill();requestAnimationFrame(go)})()}
 function intro(){place='wait';push();show('intro');const B=.46,at=(t,f)=>iT.push(setTimeout(f,t*1000));$('scene').className='';$('welcome').className='';$('skip').hidden=false;
-[0,1].forEach(k=>$('f'+k).innerHTML=GUESTS.slice(k*8,k*8+8).map((g,i)=>`<div class="win">${pic(g)}<b>${esc(tx(g))}</b></div>`).join(''));
+const N=Math.ceil(GUESTS.length/2);[0,1].forEach(k=>{$('f'+k).style.setProperty('--n',N);$('f'+k).innerHTML=GUESTS.slice(k*N,k*N+N).map(g=>`<div class="win">${pic(g)}<b class="${tx(g).length>9?'long':''}">${esc(tx(g))}</b></div>`).join('')});
 $('wh').innerHTML=T().welcome.split(' ').map((w,i)=>`<span style="--i:${i}">${esc(w)}</span>`).join(' ');snow();
-let t=1.2;const W=[...document.querySelectorAll('.win')],order=[0,9,2,11,4,13,6,15,1,8,3,10,5,12,7,14];
-TUNE.forEach(([f,d],n)=>{at(t,()=>{bell(f*2,0,.7);if(n%3===0)tone(f/2,0,.6,'sine',.18);if(n<16)W[order[n]].classList.add('lit');if(n===17)$('scene').classList.add('opened');if(n===24)$('scene').classList.add('zoom')});t+=d*B});
+let t=1.2;const W=[...document.querySelectorAll('.win')],order=[0,1].flatMap(p=>Array.from({length:N},(_,c)=>((c+p)%2)*N+c)).filter(i=>i<W.length);
+TUNE.forEach(([f,d],n)=>{at(t,()=>{bell(f*2,0,.7);if(n%3===0)tone(f/2,0,.6,'sine',.18);if(n<order.length)W[order[n]].classList.add('lit');if(n===17)$('scene').classList.add('opened');if(n===24)$('scene').classList.add('zoom')});t+=d*B});
 at(t-.5,()=>{$('welcome').classList.add('on');$('skip').hidden=true;snowOn=false;setTimeout(()=>{if(place==='wait'&&!$('intro').hidden){snd.win();confetti()}},700)})}
 function stopIntro(){iT.forEach(clearTimeout);iT=[];snowOn=false}
 

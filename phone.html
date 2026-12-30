@@ -59,7 +59,7 @@ $('m').innerHTML=h;clock()}
 let cool=0;const snowball=()=>{if(Date.now()<cool)return;cool=Date.now()+2000;vib(30);send('snow');const b=$('snow');if(b)b.disabled=true;setTimeout(()=>{const b=$('snow');if(b)b.disabled=false},2050)};
 /* keep the phone awake during the game */
 let wl;const awake=()=>{if(navigator.wakeLock&&!document.hidden&&(!wl||wl.released))navigator.wakeLock.request('screen').then(x=>{wl=x}).catch(()=>{})};document.addEventListener('click',awake);document.addEventListener('visibilitychange',awake);
-let end=0;function clock(){const c=$('clock');if(c){const n=Math.max(0,Math.ceil((end-Date.now())/1000));c.textContent=n;c.classList.toggle('hot',n<=5)}}setInterval(clock,200);
+let end=0;function clock(){const c=$('clock');if(c){const n=Math.max(0,Math.ceil((end-Date.now())/1000));c.textContent=n;c.classList.toggle('hot',n<=10)}}setInterval(clock,200);
 $('m').addEventListener('pointerdown',e=>{if(e.target.id==='buzz'&&sent!=='b'){sent='b';vib(60);send('buzz')}});
 $('m').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='snow')snowball();else if(b.id==='buzz'){if(sent!=='b'){sent='b';send('buzz')}}else if(b.dataset.g){sel=b.dataset.g;draw()}
 else if('l' in b.dataset&&sel&&sent!==sel){sent=sel;vib(40);send('guess',sel);b.disabled=true}else if('f' in b.dataset){b.disabled=true;send('forfeit')}

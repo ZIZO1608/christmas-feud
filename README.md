@@ -23,6 +23,11 @@ Phones then work on any network, because the QR codes use the site's own address
 Keep both windows open. If the host page closes, the buttons come back on the big screen.
 The host page address contains a private key: do not share it with the teams.
 
+## Opening and voice
+The show opens with Safin's note, the names, a welcome and a short tour. **Next** on the host page (or the right arrow) skips a step.
+The voice comes from the browser. Open the game in **Microsoft Edge** with internet: it has natural Arabic voices, other browsers may have none.
+Turn the voice off on the setup screen or on the host page. Put `safin.jpg` in `photos` to show his photo in the opening.
+
 ## Host keys
 1-8 open an answer, X wrong, U undo, N next round, M sound, F full screen.
 A and L buzz for the left and right team if a phone stops working.

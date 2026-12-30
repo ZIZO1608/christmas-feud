@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>تصويت خناقة الميلاد</title>
+<meta property="og:title" content="تصويت خناقة الميلاد"><meta property="og:description" content="جاوبوا عالأسئلة، وأصواتكن بتصير نقاط اللعبة.">
+<link rel="stylesheet" href="/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--snow:#fff8ea;--ink:#2a1216;--mustard:#f0b433;--c:#a81a2e;--d:#7d1526}
+body.k1{--c:#1b7389;--d:#0f5163}body.k2{--c:#0b5345;--d:#073a2f}
+body{background:var(--c);color:var(--snow);font:700 19px/1.35 'Baloo Bhaijaan 2',sans-serif;touch-action:manipulation;transition:background .3s}
+#app{min-height:100dvh;max-width:600px;margin:auto;display:flex;flex-direction:column;gap:18px;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+main{flex:1;display:flex;flex-direction:column;gap:16px;justify-content:center}
+h1{font:400 2.5rem/1.1 'Lalezar';text-wrap:balance;text-align:center}
+h2{font:400 1.9rem/1.15 'Lalezar';text-wrap:balance;text-align:center;overflow-wrap:anywhere}
+h1:focus,h2:focus{outline:0}
+p{text-align:center;text-wrap:pretty}
+button,input{font:inherit}button{border:0;color:var(--ink);cursor:pointer;background:var(--snow);border-radius:12px}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.bar{height:10px;border-radius:9px;background:var(--d);overflow:hidden}.bar i{display:block;height:100%;background:var(--mustard);transition:width .3s}
+.opts{display:grid;gap:10px}.opts.names{grid-template-columns:repeat(3,1fr);gap:8px}
+.opts button{min-height:54px;padding:8px 14px;text-align:start}.opts.names button{padding:2px;text-align:center;font-size:1.05rem;line-height:1.15}
+.opts button.sel{background:var(--mustard);box-shadow:0 0 0 4px var(--snow)}
+.go{background:var(--mustard);padding:.6em 1em;font-size:1.3rem;box-shadow:0 5px 0 #0005}.go:disabled{opacity:.5}
+.ghost{background:none;color:var(--snow);border:2px solid #ffffff80;padding:.4em 1em;min-height:44px}
+nav{display:flex;justify-content:space-between;gap:12px}
+input{border:0;border-radius:12px;padding:.6em .8em;background:var(--snow);color:var(--ink);width:100%;text-align:center}
+.note{font-size:1rem;background:var(--d);border-radius:12px;padding:10px 14px}
+#msg{background:var(--ink);border-radius:12px;padding:10px 14px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div id="app"><header><span id="who"></span><button class="ghost" id="lang"></button></header><div class="bar" id="bar" hidden><i></i></div><p id="msg" role="alert" hidden></p><main id="m"></main></div>
+<script>
+const L={ar:{title:'تصويت خناقة الميلاد',intro:n=>`${n} سؤال، بتخلصوا بحوالي 5 دقايق. أصواتكن بتصير نقاط اللعبة.`,see:'صافين بيقدر يشوف شو جاوب كل واحد. بقية العيلة لأ.',who:'مين إنت؟',other:'اسمي مو هون',ph:'اكتب اسمك',go:'يلا نبلّش',cont:n=>`كمّل يا ${n}`,notme:n=>`أنا مو ${n}`,taken:n=>`${n} صوّت من موبايل تاني. إذا هاد إنت، احكي مع صافين.`,back:'السابق',skip:'تخطّي',next:'التالي',done:'خلصنا، شكراً!',donep:(a,b)=>`جاوبت على ${a} من ${b}. منشوف النتيجة بالسهرة، ولا تحكوا لحدا شو صوّتوا!`,miss:'جاوب عاللي تخطيتهن',edit:'راجع أجوبتي',saving:'عم نحفظ أجوبتك...',off:'ما انحفظت أجوبتك لسا. تأكد من الإنترنت، ونحن عم نجرّب مرة تانية.',load:'ما قدرنا نجيب الأسئلة. تأكد من الإنترنت.',again:'جرّب مرة تانية',lang:'English'},
+en:{title:'The Christmas Feud vote',intro:n=>`${n} questions, about 5 minutes. Your votes become the points in the game.`,see:'Safin can see what each person answered. The rest of the family cannot.',who:'Who are you?',other:'My name is not here',ph:'Type your name',go:'Start',cont:n=>`Continue as ${n}`,notme:n=>`I am not ${n}`,taken:n=>`${n} already voted on another phone. If that is you, talk to Safin.`,back:'Back',skip:'Skip',next:'Next',done:'All done, thank you!',donep:(a,b)=>`You answered ${a} of ${b}. The results come at the party, so tell nobody what you voted!`,miss:'Answer the ones I skipped',edit:'Check my answers',saving:'Saving your answers...',off:'Your answers are not saved yet. Check your internet, we are trying again.',load:'The questions did not load. Check your internet.',again:'Try again',lang:'العربية'}};
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem('cfv_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('cfv_'+k,JSON.stringify(v))}catch(e){}}};
+const rnd=()=>{const b=new Uint8Array(16);crypto.getRandomValues(b);return[...b].map(x=>x.toString(16).padStart(2,'0')).join('')};
+let lang=store.get('lang')||'ar',me=store.get('me')||{name:'',token:rnd(),a:{}},D=null,at=-1,other=false,dirty=false,busy=false,timer,wait;
+const t=()=>L[lang],tx=o=>o[lang]||o.en,shown=n=>{const g=D&&D.names.find(x=>x.en===n);return g?tx(g):n};
+const keep=()=>store.set('me',me),count=()=>D.q.filter(q=>me.a[q.id]).length;
+const msg=x=>{$('msg').textContent=x||'';$('msg').hidden=!x};
+const post=()=>fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(me)});
+/* answers go to the server after every tap, and again until the server confirms them */
+async function sync(){clearTimeout(timer);if(busy||!me.name)return;busy=true;dirty=false;let ok=false,r;try{r=await post();ok=r.ok}catch(e){}busy=false;
+if(r&&r.status===409){msg(t().taken(shown(me.name)));me.name='';keep();at=-1;return draw()}
+if(!ok){dirty=true;msg(t().off);timer=setTimeout(sync,3000)}else{msg('');if(dirty)return sync()}if(at===D.q.length)draw()}
+/* the same order on every visit, different for every voter, so the first answer is not favoured */
+const mix=(o,id)=>{let h=0;for(const c of me.token+id)h=(h*31+c.charCodeAt(0))>>>0;const a=[...o];for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=(h>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function draw(focus){clearTimeout(wait);document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=t().title;$('lang').textContent=t().lang;$('who').textContent=me.name&&at>=0?shown(me.name):'';
+if(!D){$('m').innerHTML=`<h1>${t().load}</h1><button class="go" data-x="load">${t().again}</button>`;return}
+const n=D.q.length;$('bar').hidden=at<0;$('bar').firstElementChild.style.width=100*count()/n+'%';document.body.className='k'+(at<0?0:at%3);
+if(at<0){const c=me.name;$('m').innerHTML=`<h1 tabindex="-1">${t().title}</h1><p>${t().intro(n)}</p><p class="note">${t().see}</p>`+(c?`<button class="go" data-x="start">${t().cont(esc(shown(c)))}</button><button class="ghost" data-x="notme">${t().notme(esc(shown(c)))}</button>`:`<h2>${t().who}</h2>`+(other?`<input id="nm" maxlength="30" aria-label="${t().ph}" placeholder="${t().ph}"><button class="go" data-x="named">${t().go}</button>`:`<div class="opts names">${D.names.map(g=>`<button data-n="${esc(g.en)}">${esc(tx(g))}</button>`).join('')}</div>`)+`<button class="ghost" data-x="other">${other?t().back:t().other}</button>`)}
+else if(at>=n){const a=count(),s=dirty||busy;$('m').innerHTML=`<h1 tabindex="-1">${s?t().saving:t().done}</h1>${s?'':`<p>${t().donep(a,n)}</p>${a<n?`<button class="go" data-x="miss">${t().miss}</button>`:''}<button class="ghost" data-x="edit">${t().edit}</button>`}`}
+else{const q=D.q[at],v=me.a[q.id];$('m').innerHTML=`<p>${at+1} / ${n}</p><h2 tabindex="-1">${esc(tx(q.q))}</h2><div class="opts ${q.h?'':'names'}">${(q.h?mix(q.o,q.id):q.o).map(o=>`<button data-o="${esc(o.en)}" aria-pressed="${o.en===v}" class="${o.en===v?'sel':''}">${esc(tx(o))}</button>`).join('')}</div><nav><button class="ghost" data-x="back">${t().back}</button><button class="ghost" data-x="skip">${v?t().next:t().skip}</button></nav>`}
+if(focus){scrollTo(0,0);const h=$('m').querySelector('[tabindex]');if(h)h.focus({preventScroll:true})}}
+const go=i=>{at=i;draw(true)},first=()=>{const i=D.q.findIndex(q=>!me.a[q.id]);return i<0?D.q.length:i};
+async function begin(name){if(name!==me.name){me.name=name}keep();at=first();draw(true);sync()}
+$('m').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.n)return begin(d.n);
+if(d.o){const q=D.q[at];me.a[q.id]=d.o;keep();dirty=true;sync();$('m').querySelectorAll('[data-o]').forEach(x=>{const s=x===b;x.classList.toggle('sel',s);x.setAttribute('aria-pressed',s)});clearTimeout(wait);const i=at;wait=setTimeout(()=>{if(at===i)go(i+1)},260);return}
+({load,start:()=>begin(me.name),notme:()=>{me={name:'',token:rnd(),a:{}};keep();msg('');draw()},other:()=>{other=!other;msg('');draw()},named:()=>{const v=$('nm').value.replace(/[<>]/g,'').replace(/\s+/g,' ').trim();if(v)begin(v);else $('nm').focus()},back:()=>go(at-1),skip:()=>go(at+1),miss:()=>go(first()),edit:()=>go(0)})[d.x]()};
+$('m').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='nm')$('m').querySelector('[data-x=named]').click()};
+$('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';store.set('lang',lang);msg('');draw()};
+async function load(){try{D=await(await fetch('/api/survey')).json()}catch(e){D=null}draw()}
+load();
+</script></body></html>

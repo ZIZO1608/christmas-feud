@@ -2,7 +2,9 @@
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const PORT = process.env.PORT || 3000;
 const page = f => fs.readFileSync(path.join(__dirname, f));
-const files = { '/': page('index.html'), '/p': page('phone.html'), '/host': page('host.html') };
+const vote = require('./vote.js');
+const files = { '/': page('index.html'), '/p': page('phone.html'), '/host': page('host.html'), '/vote': page('vote.html'), '/results': page('results.html') };
+const assets = { '/questions.js': [page('questions.js'), 'text/javascript'], '/fonts.css': [page('fonts.css'), 'text/css'], '/results.js': [page('results.js'), 'text/javascript'] };
 // Guest photos: photos/garen.jpg, photos/ani.png ... The file name is the guest's English name.
 const PICS = path.join(__dirname, 'photos'), MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const photos = () => { const m = {}; try { fs.readdirSync(PICS).forEach(f => { const e = path.extname(f).toLowerCase(); if (MIME[e]) m[path.basename(f, path.extname(f)).trim().toLowerCase()] = { file: path.join(PICS, f), type: MIME[e] }; }); } catch {} return m; };
@@ -22,6 +24,8 @@ const end = (res, code, body = '', type = 'text/plain') => { res.writeHead(code,
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'), code = u.searchParams.get('r') || '';
   if (req.method === 'GET' && files[u.pathname]) return end(res, 200, files[u.pathname], 'text/html');
+  if (req.method === 'GET' && assets[u.pathname]) return end(res, 200, ...assets[u.pathname]);
+  if (u.pathname.startsWith('/api/')) return vote.handle(req, res, u, end);
   if (u.pathname === '/health') return end(res, 200, 'ok');
   if (u.pathname === '/info') return end(res, 200, JSON.stringify({ ips: lanIps(), port: PORT, photos: Object.keys(photos()) }), 'application/json');
   if (req.method === 'GET' && u.pathname === '/photo') {

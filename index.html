@@ -2604,6 +2604,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let lang=store.get('lang')||'en',qs=store.get('qs')||BANK.all(),used=[],S=null,hist=[],muted=false,editing=null;
 /* saved question lists from before the family vote get the new questions once */
 if(!store.get('v3')){const all=BANK.all();qs.forEach(q=>{if(/^b\d+$/.test(q.id)&&+q.id.slice(1)>20){q.h=1;q.on=true}});qs.unshift(...all.filter(x=>!qs.some(q=>q.id===x.id)&&/^[ngh]/.test(x.id)));if(store.get('qs'))store.set('qs',qs);store.set('v3',1)}
+/* only questions about the family: drop the old general ones from lists saved earlier, keep Safin's own */
+if(!store.get('v4')){qs=qs.filter(q=>!/^([gh]\d+|b(2[1-9]|3\d))$/.test(q.id));if(store.get('qs'))store.set('qs',qs);store.set('v4',1)}
 /* family votes: the results page saves the points here (same browser) */
 let votes=store.get('votes'),useV=store.get('usev')!==false;const voted=()=>!!(votes&&useV&&qs.some(q=>q.on&&votes.q[q.id]));
 const playable=()=>voted()?qs.filter(q=>q.on&&votes.q[q.id]).map(q=>({...q,a:votes.q[q.id]})):qs.filter(q=>q.on);
@@ -2630,7 +2632,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)ret
 function show(id){$('lights').style.display=id==='intro'?'none':'';['start','intro','lobby','game','end'].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0);push()}
 function texts(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=T().title;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T()[e.dataset.t]);
 $('lang').textContent=T().other;$('n0').placeholder=T().d1;$('n1').placeholder=T().d2;$('howl').innerHTML=T().hows.map(h=>`<li>${esc(h)}</li>`).join('');$('mute').textContent=muted?T().unmute:T().mute;$('resume').hidden=!(S&&S.q&&S.phase!=='over');hostMode();voiceNote();fillRounds();sheet()}
-function fillRounds(){const l=$('lv').value||'mix';$('lv').innerHTML=['mix','easy','hard'].map(k=>`<option value="${k}">${T().lv[k]}</option>`).join('');$('lv').value=l;const w=$('ns').value||'30';$('ns').innerHTML=[15,20,30,45,0].map(n=>`<option value="${n}">${T().sec(n)}</option>`).join('');$('ns').value=w;const n=playable().length,v=+$('nr').value||10;$('nr').innerHTML=Array.from({length:Math.min(n,20)},(_,i)=>`<option>${i+1}</option>`).join('');if(n)$('nr').value=Math.min(v,n,20)}
+function fillRounds(){const l=$('lv').value||'mix';$('lv').innerHTML=['mix','easy','hard'].map(k=>`<option value="${k}">${T().lv[k]}</option>`).join('');$('lv').value=l;$('lv').closest('label').hidden=!playable().some(q=>q.h);const w=$('ns').value||'30';$('ns').innerHTML=[15,20,30,45,0].map(n=>`<option value="${n}">${T().sec(n)}</option>`).join('');$('ns').value=w;const n=playable().length,v=+$('nr').value||10;$('nr').innerHTML=Array.from({length:Math.min(n,20)},(_,i)=>`<option>${i+1}</option>`).join('');if(n)$('nr').value=Math.min(v,n,20)}
 /* mixed: every third round and the last one are hard */
 const hardRound=()=>S.mode==='hard'||(S.mode==='mix'&&(S.round%3===0||(S.total>1&&S.round>=S.total)));
 function pick(){let on=playable(),f=on.filter(q=>!used.includes(q.id));if(!f.length){used=used.filter(id=>!on.some(q=>q.id===id));f=on}const h=hardRound(),q=f.find(q=>!!q.h===h)||f[0];if(q)used.push(q.id);return q&&JSON.parse(JSON.stringify(q))}

@@ -164,6 +164,23 @@ dialog ol{padding-inline-start:1.3em;display:grid;gap:8px}
 .err{color:#a3162a;font-weight:700}
 .confetti{position:fixed;top:-20px;width:12px;height:18px;z-index:8;pointer-events:none}
 
+/* with the host page open, the big screen shows only the show */
+.tv #tools,.tv #say .btn,.tv .team kbd,.tv #begin,.tv #skip,.tv #enter,.tv #draw,.tv #again{display:none}
+.tv #game{cursor:none}
+.tv #bar{grid-template-columns:1fr auto 1fr}.tv #say{font-size:clamp(1.2rem,2vw,2.2rem)}
+#pop{position:fixed;left:50%;z-index:10;pointer-events:none;opacity:0;visibility:hidden;font-family:var(--disp);text-align:center;line-height:1.1;overflow-wrap:anywhere}
+#pop.go{opacity:1;visibility:visible}
+#pop.quip,#pop.msg{top:20.5vh;width:max-content;max-width:88vw;background:var(--snow);color:var(--ink);padding:.35em .8em;border-radius:14px;transform:translateX(-50%) rotate(-1.5deg);font-size:clamp(1.5rem,3.2vw,3.6rem);animation:slap .35s cubic-bezier(.3,1.7,.5,1)}
+#pop.msg{background:var(--mustard);font-size:clamp(1.9rem,4.4vw,5.2rem);top:18.5vh}
+#pop.boom{top:50%;width:max-content;max-width:94vw;transform:translate(-50%,-50%) rotate(-6deg);font-size:clamp(3.6rem,13vw,15rem);color:var(--mustard);-webkit-text-stroke:.12em var(--ink);paint-order:stroke fill;animation:boom .4s cubic-bezier(.3,1.9,.5,1)}
+@keyframes slap{from{opacity:0;transform:translate(-50%,-120%) rotate(4deg)}}
+@keyframes boom{from{opacity:0;transform:translate(-50%,-50%) rotate(12deg) scale(.2)}}
+.splat{position:fixed;z-index:6;width:20vh;height:20vh;margin:-4vh;pointer-events:none;animation:throw .24s ease-in backwards,melt 1.6s 1.1s ease-in forwards}
+.splat svg{width:100%;height:100%;display:block}
+@keyframes throw{from{transform:translateY(70vh) scale(.12);opacity:.9}}
+@keyframes melt{to{transform:translateY(16vh) scaleY(1.35);opacity:0}}
+#balls{font-weight:700;font-size:clamp(1.1rem,2vw,2rem)}
+
 #sheet{display:none}
 @media(max-width:800px){#start{grid-template-columns:1fr;gap:24px}#board{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none!important}.slat{min-height:60px}#game{padding-inline:12px}#bar{grid-template-columns:1fr;justify-items:center}.team{flex-direction:column!important;padding:4px}.scores{gap:6px}.team kbd{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}#bigx.go{animation-duration:1s!important}}
@@ -191,6 +208,7 @@ dialog ol{padding-inline-start:1.3em;display:grid;gap:8px}
     <div class="row"><button type="button" class="btn quiet" id="lang"></button></div>
     <div class="two"><label><span data-t="t1"></span><input id="n0" maxlength="22"></label><label><span data-t="t2"></span><input id="n1" maxlength="22"></label></div>
     <div class="two"><label><span data-t="rounds"></span><select id="nr"></select></label><label><span data-t="secs"></span><select id="ns"></select></label></div>
+    <div class="row" id="duo"><button type="button" class="btn red" id="hostb"></button><button type="button" class="btn quiet" id="totv" data-t="totv"></button></div>
     <button class="btn big" data-t="go"></button>
     <button type="button" class="btn quiet" id="resume" data-t="resume" hidden></button>
     <div class="row"><button type="button" class="btn quiet" id="openq" data-t="questions"></button><button type="button" class="btn quiet" id="openh" data-t="how"></button><button type="button" class="btn quiet" id="print" data-t="print"></button></div>
@@ -219,10 +237,11 @@ dialog ol{padding-inline-start:1.3em;display:grid;gap:8px}
   <div id="tools"><button class="btn quiet" id="undo" data-t="undo"></button><button class="btn quiet" id="mute"></button><button class="btn quiet" id="full" data-t="full"></button><button class="btn quiet" id="home" data-t="home"></button></div></div>
 </main>
 
-<main id="end" hidden><h1 id="win"></h1><div class="fs" id="fs"></div><div id="star" hidden></div><div id="forfeit" hidden></div>
+<main id="end" hidden><h1 id="win"></h1><div class="fs" id="fs"></div><div id="balls" hidden></div><div id="star" hidden></div><div id="forfeit" hidden></div>
 <div class="row" style="justify-content:center"><button class="btn big" id="draw" data-t="draw"></button><button class="btn quiet big" id="again" data-t="again"></button></div></main>
 
 <div id="bigx" aria-hidden="true"></div>
+<div id="pop" dir="auto"></div>
 <dialog id="how"><h2 data-t="how"></h2><ol id="howl"></ol><br><button class="btn" data-close data-t="close"></button></dialog>
 <dialog id="qs"><h2 data-t="questions"></h2><p data-t="qhelp"></p><div id="list"></div><div class="row"><button class="btn" id="addq" data-t="add"></button><button class="btn quiet" data-close data-t="close"></button></div></dialog>
 <dialog id="edit"><h2 data-t="editq"></h2><form id="ef"><label><b data-t="question"></b><input id="eq"></label><b data-t="answers"></b><div class="rows" id="rows"></div><p class="err" id="eerr" role="alert"></p><div class="row"><button class="btn" data-t="save"></button><button type="button" class="btn quiet" data-close data-t="cancel"></button><button type="button" class="btn quiet" id="delq" data-t="del"></button></div></form></dialog>
@@ -2527,18 +2546,18 @@ var qrcode = function() {
 }));
 </script>
 <script>
-const L={en:{title:'The Christmas Feud',sub:'Two teams, one living room. Guess what most people said.',t1:'Team one',t2:'Team two',d1:'Naughty list',d2:'Nice list',rounds:'Rounds',secs:'Time to answer',sec:n=>n?`${n} seconds`:'No limit',star:'Star of the night',stars:n=>`On the board ${n} times tonight`,go:'Start the show',enter:'Come in',skip:'Skip',lobby:'One phone for each team',scan:'Scan to join',joined:'Phone is in!',begin:'Start round one',otherip:'QR does not open? Try another address',welcome:'Welcome to the Jooharian family',roundN:n=>`Round ${n}`,times:m=>m>1?`Points ×${m}`:'',says:n=>`${n} say`,faceP:'Press the big button on your phone!',faceT:n=>`${n} answer now`,resume:'Continue the last game',questions:'Questions',how:'How to play',print:'Print the host sheet',other:'العربية',
+const L={en:{title:'The Christmas Feud',sub:'Two teams, one living room. Guess what most people said.',t1:'Team one',t2:'Team two',d1:'Naughty list',d2:'Nice list',rounds:'Rounds',secs:'Time to answer',sec:n=>n?`${n} seconds`:'No limit',star:'Star of the night',stars:n=>`On the board ${n} times tonight`,go:'Start the show',hostb:'1. Open the host page',hostOn:'Host page is open',totv:'2. Send this to the TV',extend:'Connect the HDMI cable, press Windows + P, choose Extend, then try again.',drag:'Drag this window to the TV and press F.',balls:(a,b)=>`Snowballs thrown: ${a} : ${b}`,enter:'Come in',skip:'Skip',lobby:'One phone for each team',scan:'Scan to join',joined:'Phone is in!',begin:'Start round one',otherip:'QR does not open? Try another address',welcome:'Welcome to the Jooharian family',roundN:n=>`Round ${n}`,times:m=>m>1?`Points ×${m}`:'',says:n=>`${n} say`,faceP:'Press the big button on your phone!',faceT:n=>`${n} answer now`,resume:'Continue the last game',questions:'Questions',how:'How to play',print:'Print the host sheet',other:'العربية',
 round:(a,b,m)=>`Round ${a} of ${b}`+(m>1?`, points ×${m}`:''),tieR:'Tie-breaker',undo:'Undo',mute:'Mute',unmute:'Sound on',full:'Full screen',home:'Menu',
 face:'Face-off! Who plays this round?',buzz:n=>`${n} buzzed first! Who plays the round?`,strike:'Wrong answer',play:n=>`${n} is playing`,steal:n=>`${n} can steal: one guess only`,award:(n,p)=>`${n} takes ${p} points`,next:'Next round',finish:'See the winner',tie:'It is a tie! Play one more',tieEnd:'It is a tie!',win:n=>`${n} wins!`,
 draw:'Draw the losing team’s forfeit',redraw:'Draw another',again:'New game',close:'Close',qhelp:'Ticked questions are used from top to bottom. The game skips the ones you already played tonight.',add:'Add your own question',edit:'Edit',editq:'Question',question:'Question',answers:'Answers and points',save:'Save question',cancel:'Cancel',del:'Delete question',pts:'Points',ans:'Answer',
 need:'Write a question and at least 3 answers, each with points.',few:'Tick at least one question first.',
-hows:['Split into two teams. The host keeps the answer sheet on a phone or on paper.','Each team scans its QR code with one phone. When the question appears, the first team to press BUZZ picks a name.','If it is not the top answer, the other team picks too. The better answer plays the round.','That team keeps picking names. After three X’s the other team gets one guess to steal all the points.','No phones? Buzz with A (left team) and L (right team), and the host opens the answers.','The second-to-last round is worth double and the last one triple.','Keys: 1–8 open an answer, X wrong, U undo, N next round, M sound, F full screen.']},
-ar:{title:'خناقة الميلاد',sub:'فريقين وصالون واحد. احزروا شو جاوبوا أغلب الناس.',t1:'الفريق الأول',t2:'الفريق التاني',d1:'المشاغبين',d2:'العاقلين',rounds:'عدد الجولات',secs:'وقت الجواب',sec:n=>n?`${n} ثانية`:'بلا وقت',star:'نجم السهرة',stars:n=>`طلع اسمه عاللوح ${n} مرات الليلة`,go:'ابدأ العرض',enter:'تفضلوا',skip:'تخطي',lobby:'موبايل واحد لكل فريق',scan:'صوّروا الـ QR لتدخلوا',joined:'الموبايل صار جوا!',begin:'ابدأ أول جولة',otherip:'الـ QR ما عم يفتح؟ جرّب عنوان تاني',welcome:'أهلا وسهلا بعيلة جوهاريان',roundN:n=>`الجولة ${n}`,times:m=>m>1?`النقاط ×${m}`:'',says:n=>`جواب ${n}`,faceP:'اكبسوا الزر الكبير عالموبايل!',faceT:n=>`الجواب عند ${n}`,resume:'كمّل آخر لعبة',questions:'الأسئلة',how:'كيف منلعب',print:'اطبع ورقة المقدّم',other:'English',
+hows:['Split into two teams. The host opens the host page on the laptop, and this window goes on the TV.','Each team scans its QR code with one phone. When the question appears, the first team to press BUZZ picks a name.','If it is not the top answer, the other team picks too. The better answer plays the round.','That team keeps picking names. After three X’s the other team gets one guess to steal all the points.','No phones? Buzz with A (left team) and L (right team), and the host opens the answers.','The second-to-last round is worth double and the last one triple.','Keys: 1–8 open an answer, X wrong, U undo, N next round, M sound, F full screen.']},
+ar:{title:'خناقة الميلاد',sub:'فريقين وصالون واحد. احزروا شو جاوبوا أغلب الناس.',t1:'الفريق الأول',t2:'الفريق التاني',d1:'المشاغبين',d2:'العاقلين',rounds:'عدد الجولات',secs:'وقت الجواب',sec:n=>n?`${n} ثانية`:'بلا وقت',star:'نجم السهرة',stars:n=>`طلع اسمه عاللوح ${n} مرات الليلة`,go:'ابدأ العرض',hostb:'1. افتح صفحة المقدّم',hostOn:'صفحة المقدّم مفتوحة',totv:'2. ابعت هالشاشة للتلفزيون',extend:'وصّل كبل HDMI، اكبس Windows + P واختار Extend، وجرّب مرة تانية.',drag:'اسحب هالنافذة للتلفزيون واكبس F.',balls:(a,b)=>`كرات التلج: ${a} : ${b}`,enter:'تفضلوا',skip:'تخطي',lobby:'موبايل واحد لكل فريق',scan:'صوّروا الـ QR لتدخلوا',joined:'الموبايل صار جوا!',begin:'ابدأ أول جولة',otherip:'الـ QR ما عم يفتح؟ جرّب عنوان تاني',welcome:'أهلا وسهلا بعيلة جوهاريان',roundN:n=>`الجولة ${n}`,times:m=>m>1?`النقاط ×${m}`:'',says:n=>`جواب ${n}`,faceP:'اكبسوا الزر الكبير عالموبايل!',faceT:n=>`الجواب عند ${n}`,resume:'كمّل آخر لعبة',questions:'الأسئلة',how:'كيف منلعب',print:'اطبع ورقة المقدّم',other:'English',
 round:(a,b,m)=>`الجولة ${a} من ${b}`+(m>1?`، النقاط ×${m}`:''),tieR:'جولة الحسم',undo:'تراجع',mute:'كتم الصوت',unmute:'شغّل الصوت',full:'ملء الشاشة',home:'القائمة',
 face:'مواجهة! مين بيلعب هالجولة؟',buzz:n=>`${n} كبسوا أول! مين بيلعب الجولة؟`,strike:'جواب غلط',play:n=>`الدور على ${n}`,steal:n=>`فرصة ${n} للسرقة: جواب واحد بس`,award:(n,p)=>`${n} أخدوا ${p} نقطة`,next:'الجولة الجاية',finish:'مين ربح؟',tie:'تعادل! العبوا جولة كمان',tieEnd:'تعادل!',win:n=>`${n} ربحوا!`,
 draw:'اسحب حكم الفريق الخسران',redraw:'اسحب حكم تاني',again:'لعبة جديدة',close:'إغلاق',qhelp:'الأسئلة المختارة بتنلعب من فوق لتحت، واللي لعبتوها الليلة ما بتتكرر.',add:'ضيف سؤال من عندك',edit:'عدّل',editq:'السؤال',question:'السؤال',answers:'الأجوبة والنقاط',save:'احفظ السؤال',cancel:'إلغاء',del:'احذف السؤال',pts:'نقاط',ans:'جواب',
 need:'اكتب سؤال و3 أجوبة على الأقل، وكل جواب معه نقاطه.',few:'اختار سؤال واحد على الأقل.',
-hows:['انقسموا فريقين. المقدّم بيخلي ورقة الأجوبة معه عالموبايل أو مطبوعة.','كل فريق بيصوّر الـ QR تبعه بموبايل واحد. لما يطلع السؤال، أول فريق بيكبس بيختار اسم.','إذا ما طلع الجواب الأول، الفريق التاني بيختار كمان. صاحب الجواب الأعلى بيلعب الجولة.','الفريق بيضل يختار أسماء. بعد 3 غلطات الفريق التاني إله جواب واحد ليسرق كل النقاط.','بلا موبايلات؟ اكبسوا A للفريق عاليسار وL للفريق عاليمين، والمقدّم بيفتح الأجوبة.','الجولة قبل الأخيرة نقاطها دوبل، والأخيرة تلات أضعاف.','المفاتيح: 1–8 لفتح جواب، X غلط، U تراجع، N الجولة الجاية، M الصوت، F ملء الشاشة.']}};
+hows:['انقسموا فريقين. المقدّم بيفتح صفحته عاللابتوب، وهالنافذة بتروح عالتلفزيون.','كل فريق بيصوّر الـ QR تبعه بموبايل واحد. لما يطلع السؤال، أول فريق بيكبس بيختار اسم.','إذا ما طلع الجواب الأول، الفريق التاني بيختار كمان. صاحب الجواب الأعلى بيلعب الجولة.','الفريق بيضل يختار أسماء. بعد 3 غلطات الفريق التاني إله جواب واحد ليسرق كل النقاط.','بلا موبايلات؟ اكبسوا A للفريق عاليسار وL للفريق عاليمين، والمقدّم بيفتح الأجوبة.','الجولة قبل الأخيرة نقاطها دوبل، والأخيرة تلات أضعاف.','المفاتيح: 1–8 لفتح جواب، X غلط، U تراجع، N الجولة الجاية، M الصوت، F ملء الشاشة.']}};
 const FORF={en:['The losing team washes the dishes tonight.','The losing team sings a full Christmas carol, standing up.','The losing team serves coffee to the winners for the rest of the night.','The losing team dances dabke for one minute with no music.','Each loser gives a sincere compliment to someone on the winning team.','The losing team hosts the next party.'],
 ar:['الفريق الخسران بيجلي الصحون الليلة.','الفريق الخسران بيغني ترنيمة ميلاد كاملة وهو واقف.','الفريق الخسران بيقدّم القهوة للرابحين لآخر السهرة.','الفريق الخسران بيدبك دقيقة كاملة بلا موسيقى.','كل واحد خسران بيمدح حدا من الفريق الرابح من قلبه.','السهرة الجاية عند الفريق الخسران.']};
 const RAW=[
@@ -2598,9 +2617,9 @@ function flash(c){const s=$('lights');s.classList.remove('good','bad');void s.ge
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<90;i++){const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=['#c22439','#f0b433','#fff8ea','#7cc3d6','#f2a0a8'][i%5];document.body.append(d);d.animate([{transform:'none'},{transform:`translate(${Math.random()*200-100}px,110vh) rotate(${Math.random()*1400}deg)`}],{duration:2200+Math.random()*2600,delay:Math.random()*900,fill:'backwards',easing:'ease-in'}).onfinish=()=>d.remove()}}
 
 /* screens */
-function show(id){$('lights').style.display=id==='intro'?'none':'';['start','intro','lobby','game','end'].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0)}
+function show(id){$('lights').style.display=id==='intro'?'none':'';['start','intro','lobby','game','end'].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0);push()}
 function texts(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=T().title;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T()[e.dataset.t]);
-$('lang').textContent=T().other;$('n0').placeholder=T().d1;$('n1').placeholder=T().d2;$('howl').innerHTML=T().hows.map(h=>`<li>${esc(h)}</li>`).join('');$('mute').textContent=muted?T().unmute:T().mute;$('resume').hidden=!(S&&S.q&&S.phase!=='over');fillRounds();sheet()}
+$('lang').textContent=T().other;$('n0').placeholder=T().d1;$('n1').placeholder=T().d2;$('howl').innerHTML=T().hows.map(h=>`<li>${esc(h)}</li>`).join('');$('mute').textContent=muted?T().unmute:T().mute;$('resume').hidden=!(S&&S.q&&S.phase!=='over');hostMode();fillRounds();sheet()}
 function fillRounds(){const w=$('ns').value||'30';$('ns').innerHTML=[15,20,30,45,0].map(n=>`<option value="${n}">${T().sec(n)}</option>`).join('');$('ns').value=w;const n=qs.filter(q=>q.on).length,v=+$('nr').value||10;$('nr').innerHTML=Array.from({length:Math.min(n,20)},(_,i)=>`<option>${i+1}</option>`).join('');if(n)$('nr').value=Math.min(v,n,20)}
 function pick(){let on=qs.filter(q=>q.on),f=on.filter(q=>!used.includes(q.id));if(!f.length){used=used.filter(id=>!on.some(q=>q.id===id));f=on}const q=f[0];if(q)used.push(q.id);return q&&JSON.parse(JSON.stringify(q))}
 function newRound(){S.q=pick();if(!S.q)return false;S.open=[];S.late=[];S.phase='face';S.playing=null;S.buzz=null;S.strikes=0;S.bank=0;S.fg=[null,null];S.tried=[];hist=[];return true}
@@ -2621,9 +2640,9 @@ function award(k){S.winner=k;S.won=S.bank*mult();S.scores[k]+=S.won;S.phase='don
 const turn=()=>S.phase==='face'?S.buzz:S.phase==='play'?S.playing:S.phase==='steal'?1-S.playing:null;
 function take(k){S.playing=k;S.phase='play';S.buzz=null;if(S.open.length===S.q.a.length)award(k)}
 function faceResult(t,p,top){const o=1-t;S.fg[t]=p;if(top)take(t);else if(S.fg[o]===null)S.buzz=o;else if(S.fg[0]===S.fg[1]){S.fg=[null,null];S.buzz=null}else take(S.fg[t]>S.fg[o]?t:o)}
-function open(i){if(busy||!S.q.a[i]||S.open.includes(i))return;snap();S.open.push(i);snd.ding();S.tried.push(S.q.a[i].en);
+function open(i){if(busy||!S.q.a[i]||S.open.includes(i))return;snap();quip(S.phase==='done'?'':S.phase==='steal'?'steal':i===0?'top':'good');S.open.push(i);snd.ding();S.tried.push(S.q.a[i].en);
 if(S.phase==='done')S.late.push(i);else{flash('good');S.bank+=S.q.a[i].p;if(S.phase==='steal')award(1-S.playing);else if(S.phase==='play'&&S.open.length===S.q.a.length)award(S.playing);else if(S.phase==='face'&&S.buzz!==null)faceResult(S.buzz,S.q.a[i].p,i===0)}draw()}
-function wrong(id){if(busy||S.phase==='done')return;snap();if(typeof id==='string')S.tried.push(id);snd.buzz();flash('bad');let n=1;
+function wrong(id){if(busy||S.phase==='done')return;snap();quip(S.phase==='steal'?'stealX':'wrong');if(typeof id==='string')S.tried.push(id);snd.buzz();flash('bad');let n=1;
 if(S.phase==='face'){if(S.buzz!==null)faceResult(S.buzz,0,false)}else if(S.phase==='play'){n=++S.strikes;if(S.strikes===3)S.phase='steal'}else award(S.playing);
 const x=$('bigx');x.textContent='X'.repeat(n);x.classList.remove('go');void x.offsetWidth;x.classList.add('go');draw()}
 function reveal(){const q=S.q;clearInterval(reveal.t);reveal.t=setInterval(()=>{if($('game').hidden||S.q!==q||S.phase!=='done')return clearInterval(reveal.t);const i=q.a.findIndex((_,k)=>!S.open.includes(k));if(i<0)return clearInterval(reveal.t);S.open.push(i);S.late.push(i);bell(784,0,.4);draw()},1300)}
@@ -2647,17 +2666,62 @@ const key=[S.round,S.phase,k,S.strikes,S.tried.length].join();if(key===tKey)retu
 const tick=()=>{const n=Math.max(0,Math.ceil((tEnd-Date.now())/1000)),e=$('time');if(n===was)return;was=n;e.hidden=false;e.textContent=n;e.classList.toggle('hot',n<=5);if(n<=5&&n)tone(n%2?880:660,0,.09,'square',.12);if(!n){disarm();wrong('')}};tick();tI=setInterval(tick,100)}
 
 /* phones */
-const net=location.protocol!=='file:';let room=store.get('room'),phones=[0,0],info=null,ipi=0,seq=0;
+const net=location.protocol!=='file:';let room=store.get('room'),phones=[0,0,0],info=null,ipi=0,seq=0;
 if(!room||!room.k){const rnd=(n,c)=>Array.from({length:n},()=>c[Math.floor(Math.random()*c.length)]).join('');room={r:rnd(5,'ABCDEFGHJKMNPQRSTUVWXYZ23456789'),k:rnd(24,'abcdefghijklmnopqrstuvwxyz0123456789')};store.set('room',room)}
 let place='wait';
+
+/* fun: sounds the host can play, jokes after answers, snowballs from the phones */
+let fun=Object.assign({snow:true,quip:true},store.get('fun')),popT,quipT,lastQ='';const thrown=[0,0];
+function noise(t,d,f,v,type='bandpass',q=1){if(muted)return;const c=ac(),n=Math.ceil(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),w=c.createBiquadFilter(),g=c.createGain(),at=c.currentTime+t;s.buffer=b;w.type=type;w.frequency.value=f;w.Q.value=q;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+d);s.connect(w).connect(g).connect(c.destination);s.start(at)}
+function slide(pts,type,v,cut){if(muted)return;const c=ac(),o=c.createOscillator(),w=c.createBiquadFilter(),g=c.createGain(),s=c.currentTime,e=pts[pts.length-1][0];o.type=type;w.type='lowpass';w.frequency.value=cut;pts.forEach(([t,f],i)=>i?o.frequency.linearRampToValueAtTime(f,s+t):o.frequency.setValueAtTime(f,s+t));g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.02);g.gain.setValueAtTime(v,s+e*.8);g.gain.linearRampToValueAtTime(0,s+e);o.connect(w).connect(g).connect(c.destination);o.start(s);o.stop(s+e+.05)}
+const FX={ho:['Ho ho ho!','هو هو هو!',()=>[0,.42,.84].forEach(t=>{tone(150,t,.32,'sawtooth',.16);tone(112,t+.04,.32,'triangle',.4);noise(t,.09,700,.12)})],
+fart:['Pffffrt!','بفففف!',()=>slide(Array.from({length:34},(_,i)=>[i*.03,(i%2?62:112)-i*.9+Math.random()*16]),'sawtooth',.4,520)],
+sad:['Wah wah waaah...','يا حرام...',()=>{[[311,0],[294,.38],[277,.76]].forEach(([f,t])=>tone(f,t,.36,'sawtooth',.16));setTimeout(()=>slide([[0,262],[.3,256],[.5,266],[.7,250],[1.2,215]],'sawtooth',.18,1200),1140)}],
+rim:['Ba dum tss!','با دم تس!',()=>{tone(150,0,.16,'triangle',.5);tone(110,.17,.2,'triangle',.5);noise(.42,.8,7500,.35,'highpass')}],
+cricket:['...','...',()=>{for(let k=0;k<4;k++)for(let i=0;i<4;i++)tone(4300,k*.55+i*.055,.045,'sine',.12)}],
+horn:['BAAAAM!','باااام!',()=>[[0,.16],[.2,.16],[.4,.8]].forEach(([t,d])=>[466,587,698].forEach(f=>tone(f,t,d,'sawtooth',.12)))],
+clap:['Bravo!','برافو!',()=>{for(let i=0;i<70;i++)noise(Math.random()*2.2,.05,1100+Math.random()*1200,.16)}],
+drum:['Drrrrrum roll...','طبلة...',()=>snd.drum()]};
+const QUIPS={wrong:[['Even the turkey knew that one.','حتى الحبش كان بيعرفها.'],['Santa just moved you to the other list.','بابا نويل شطب اسمكن.'],['So confident. So wrong.','الثقة عالية، والجواب غلط.'],['The tree is embarrassed for you.','الشجرة استحت عنكن.'],['Somebody take the phone away from them.','حدا ياخد الموبايل منهن.']],
+top:[['Number one! Nobody is surprised.','رقم واحد! وما حدا متفاجئ.'],['The whole room said it at once.','كل الصالون قالها سوا.'],['And we have witnesses.','وفي شهود كمان.']],
+good:[['On the board! No hard feelings.','طلع عاللوح! بلا زعل.'],['The family has spoken.','العيلة حكت كلمتها.'],['It is on the screen now, so it is official.','صار عالشاشة، يعني رسمي.']],
+steal:[['Robbery! In front of the whole family!','سرقة! وقدام كل العيلة!'],['Thieves get no dessert tonight.','الحرامية ما إلن حلو الليلة.']],
+stealX:[['The worst thieves in the family.','أفشل حرامية بالعيلة.'],['Caught with empty hands.','انمسكوا وإيديهن فاضية.']]};
+function pop(text,kind,ms){const e=$('pop');clearTimeout(popT);e.className='';e.textContent=text;void e.offsetWidth;e.className='go '+kind;popT=setTimeout(()=>e.className='',ms)}
+function quip(k){clearTimeout(quipT);if(!fun.quip||!k)return;const o=QUIPS[k].filter(q=>q[0]!==lastQ),q=o[Math.floor(Math.random()*o.length)];lastQ=q[0];quipT=setTimeout(()=>pop(q[lang==='ar'?1:0],'quip',3200),k==='wrong'||k==='stealX'?1000:600)}
+function fx(n){if(!Object.hasOwn(FX,n))return;FX[n][2]();pop(FX[n][lang==='ar'?1:0],'boom',1500)}
+const snowAt=[0,0];
+function snowball(t){if(!fun.snow||!S||place==='wait'||place==='lobby'||Date.now()-snowAt[t]<1200||document.querySelectorAll('.splat').length>9)return;snowAt[t]=Date.now();thrown[t]++;const e=document.createElement('div');e.className='splat';e.style.left=8+Math.random()*74+'vw';e.style.top=14+Math.random()*56+'vh';
+const n=9,pts=Array.from({length:n*2},(_,i)=>{const a=Math.PI*i/n,r=i%2?27+Math.random()*5:31+Math.random()*14;return[50+r*Math.cos(a),50+r*Math.sin(a)]}),mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2].map(x=>x.toFixed(1)).join(' ');
+e.innerHTML=`<svg viewBox="0 0 100 100"><path fill="#fff" d="M${mid(pts[n*2-1],pts[0])}${pts.map((p,i)=>`Q${p.map(x=>x.toFixed(1)).join(' ')} ${mid(p,pts[(i+1)%(n*2)])}`).join('')}Z"/><g fill="#fff">${Array.from({length:7},()=>{const a=Math.random()*7,d=42+Math.random()*6;return`<circle cx="${50+d*Math.cos(a)}" cy="${50+d*Math.sin(a)}" r="${1.5+Math.random()*3}"/>`}).join("")}</g><path d="M36 58Q50 70 65 55Q58 76 44 72Z" fill="#d5e6ec"/></svg>`;
+document.body.append(e);noise(.22,.16,420,.5,'lowpass');setTimeout(()=>e.remove(),2800)}
+
+/* host page: a second window (or the host's phone) that runs the game. It gets the answers, the phones never do. */
+const fullState=()=>({lang,scr:['start','intro','lobby','game','end'].find(x=>!$(x).hidden),muted,fun,phones,busy,big:busy?$('call').children[2].textContent:'',left:tEnd?Math.max(0,tEnd-Date.now()):0,turn:S&&S.q?turn():null,
+S:S?{teams:S.teams,scores:S.scores,round:S.round,total:S.total,mult:mult(),phase:S.phase,q:S.q,open:S.open,strikes:S.strikes,buzz:S.buzz,winner:S.winner,won:S.won}:null});
+function ctl(d,v){const game=!$('game').hidden;
+if(d==='fx')return fx(v);if(d==='msg')return pop(v,'msg',7000);if(d==='mute'){mute();return push()}
+if(d==='snow'||d==='quip'){fun[d]=!!v;store.set('fun',fun);return push()}
+if(d==='enter'){if(!$('intro').hidden)lobby()}else if(d==='begin'){if(place==='lobby')begin()}
+else if(d==='forfeit'){if(place==='end')$('draw').click()}else if(d==='menu'){if(place==='end')menu()}
+else if(!game)return;else if(d==='open')open(+v);else if(d==='wrong')wrong();else if(d==='undo')undo();else if(d==='next')next();
+else if(d==='buzz0'||d==='buzz1')buzzIn(+d[4]);else if(d==='play0'||d==='play1')choose(+d[4])}
+function hostMode(){document.body.classList.toggle('tv',phones[2]>0);$('hostb').textContent=phones[2]>0?T().hostOn:T().hostb}
+const openHost=()=>window.open(`/host#r=${room.r}&k=${room.k}`,'feudhost','width=1180,height=780');
+/* full screen on the HDMI screen when the browser can pick one */
+async function toTv(){const m=$('serr');m.hidden=true;if(document.fullscreenElement)return document.exitFullscreen();
+if('isExtended' in screen&&!screen.isExtended){m.textContent=T().extend;m.hidden=false;return}
+let o;try{const d=await getScreenDetails(),s=d.screens.find(x=>!x.isInternal&&!x.isPrimary)||d.screens.find(x=>!x.isPrimary);if(s)o={screen:s}}catch(e){}
+document.documentElement.requestFullscreen(o).catch(()=>{m.textContent=T().drag;m.hidden=false})}
 function push(){if(!net)return;let st={lang,phase:'wait'};if(S&&place==='lobby')st={lang,phase:'lobby',teams:S.teams};
 else if(S&&place==='game')st={lang,phase:S.phase,round:S.round,teams:S.teams,scores:S.scores,q:busy==='round'?'':tx(S.q.q),turn:turn(),tried:S.tried,strikes:S.strikes,busy,left:tEnd?Math.max(0,tEnd-Date.now()):0,names:nameQ()?GUESTS.map(g=>({id:g.en,l:tx(g)})):null,winner:S.winner,won:S.won};
 else if(S&&place==='end')st={lang,phase:'over',teams:S.teams,scores:S.scores,winner:S.scores[0]>S.scores[1]?0:1,forfeit:$('forfeit').hidden?'':$('forfeit').textContent};
-seq=Math.max(seq+1,Date.now());fetch('/send?r='+room.r,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:'host',k:room.k,n:seq,state:st})}).catch(()=>{})}
+st.snow=fun.snow;seq=Math.max(seq+1,Date.now());fetch('/send?r='+room.r,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:'host',k:room.k,n:seq,state:st,full:fullState()})}).catch(()=>{})}
 function listen(){if(!net)return;fetch('/info').then(r=>r.json()).then(x=>{info=x;lobbyDraw()}).catch(()=>{});
 const es=new EventSource(`/events?r=${room.r}&c=host&k=${room.k}`);es.onopen=push;es.onerror=()=>{if(es.readyState===2){es.close();setTimeout(listen,2000)}};
-es.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='phones'){if(m.data[0]>phones[0]||m.data[1]>phones[1])if(place==='lobby')snd.ding();phones=m.data;lobbyDraw();if(S&&place==='game'){arm();push()}}
-else if(m.type==='phone'){const {t,do:d,v}=m.data;if(d==='buzz')buzzIn(t);else if(d==='guess')guess(t,v);else if(d==='name'&&S&&place==='lobby'){S.teams[t]=v.trim().slice(0,22)||S.teams[t];lobbyDraw();push()}else if(d==='forfeit'&&place==='end'&&$('forfeit').hidden)$('draw').click()}}}
+es.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='phones'){if(m.data[0]>phones[0]||m.data[1]>phones[1])if(place==='lobby')snd.ding();phones=m.data;hostMode();lobbyDraw();if(S&&place==='game')arm();push()}
+else if(m.type==='ctl')ctl(m.data.do,m.data.v)
+else if(m.type==='phone'){const {t,do:d,v}=m.data;if(d==='snow')snowball(t);else if(d==='buzz')buzzIn(t);else if(d==='guess')guess(t,v);else if(d==='name'&&S&&place==='lobby'){S.teams[t]=v.trim().slice(0,22)||S.teams[t];lobbyDraw();push()}else if(d==='forfeit'&&place==='end'&&$('forfeit').hidden)$('draw').click()}}}
 function origin(){const h=location.hostname;return(h==='localhost'||h==='127.0.0.1')&&info&&info.ips.length?`http://${info.ips[ipi%info.ips.length]}:${info.port}`:location.origin}
 function lobbyDraw(){if(!S||place!=='lobby')return;[0,1].forEach(t=>{const e=$('P'+t),q=qrcode(0,'M');q.addData(`${origin()}/p?r=${room.r}&t=${t}`);q.make();e.children[0].textContent=S.teams[t];e.children[1].innerHTML=q.createSvgTag({cellSize:6,margin:18,scalable:true});e.children[2].textContent=phones[t]?T().joined:T().scan;e.classList.toggle('ok',phones[t]>0)});
 $('adr').textContent=origin();$('otherip').hidden=!(info&&info.ips.length>1&&/^(localhost|127)/.test(location.hostname))}
@@ -2682,8 +2746,8 @@ function stopIntro(){iT.forEach(clearTimeout);iT=[];snowOn=false}
 
 function choose(k){if(busy||S.phase!=='face')return;snap();take(k);draw()}
 function next(){if(busy||S.phase!=='done')return;if(S.round>=S.total&&S.scores[0]!==S.scores[1])return finish();S.round++;newRound();startRound()}
-function finish(){disarm();$('bigx').classList.remove('go');S.phase='over';place='end';save();show('end');const k=S.scores[0]>S.scores[1]?0:1;$('win').textContent=T().win(S.teams[k]);$('fs').textContent=`${S.teams[k]} ${S.scores[k]} : ${S.scores[1-k]} ${S.teams[1-k]}`;{const o=Object.entries(S.stars||{}).sort((a,b)=>b[1].n-a[1].n||b[1].p-a[1].p)[0],g=o&&GUESTS.find(x=>x.en===o[0]);$('star').hidden=!(g&&o[1].n>1);if(g)$('star').innerHTML=`${pic(g)}<div><span>${T().star}</span><b>${esc(tx(g))}</b><span>${T().stars(o[1].n)}</span></div>`}$('forfeit').hidden=true;$('draw').textContent=T().draw;snd.win();flash('good');confetti();push()}
-function undo(){if(busy==='round')return;uncall();disarm();if(hist.length){S=JSON.parse(hist.pop());draw()}}
+function finish(){disarm();$('bigx').classList.remove('go');S.phase='over';place='end';save();show('end');const k=S.scores[0]>S.scores[1]?0:1;$('win').textContent=T().win(S.teams[k]);$('fs').textContent=`${S.teams[k]} ${S.scores[k]} : ${S.scores[1-k]} ${S.teams[1-k]}`;{const o=Object.entries(S.stars||{}).sort((a,b)=>b[1].n-a[1].n||b[1].p-a[1].p)[0],g=o&&GUESTS.find(x=>x.en===o[0]);$('star').hidden=!(g&&o[1].n>1);if(g)$('star').innerHTML=`${pic(g)}<div><span>${T().star}</span><b>${esc(tx(g))}</b><span>${T().stars(o[1].n)}</span></div>`}$('forfeit').hidden=true;$('balls').hidden=!(thrown[0]+thrown[1]);$('balls').textContent=T().balls(...thrown);$('draw').textContent=T().draw;snd.win();flash('good');confetti();push()}
+function undo(){if(busy==='round')return;clearTimeout(quipT);$('pop').className='';uncall();disarm();if(hist.length){S=JSON.parse(hist.pop());draw()}}
 function menu(){uncall();disarm();stopIntro();place='wait';push();show('start');texts()}
 
 /* question editor */
@@ -2701,9 +2765,10 @@ function sheet(){$('sheet').innerHTML=`<h1>The Christmas Feud, host sheet</h1><p
 /* events */
 $('lang').onclick=()=>{lang=lang==='en'?'ar':'en';store.set('lang',lang);texts()};
 $('setup').onsubmit=e=>{e.preventDefault();$('serr').hidden=true;if(!qs.some(q=>q.on)){$('serr').textContent=T().few;$('serr').hidden=false;return}
-S={teams:[$('n0').value.trim()||T().d1,$('n1').value.trim()||T().d2],scores:[0,0],round:1,total:+$('nr').value,secs:+$('ns').value,stars:{}};ac();intro()};
+S={teams:[$('n0').value.trim()||T().d1,$('n1').value.trim()||T().d2],scores:[0,0],round:1,total:+$('nr').value,secs:+$('ns').value,stars:{}};thrown[0]=thrown[1]=0;ac();intro()};
 $('enter').onclick=$('skip').onclick=lobby;$('begin').onclick=begin;$('otherip').onclick=()=>{ipi++;lobbyDraw()};
 $('resume').onclick=()=>{S.fg=S.fg||[null,null];S.tried=S.tried||[];board();draw();if(S.phase==='done')reveal()};
+$('hostb').onclick=openHost;$('totv').onclick=toTv;$('duo').hidden=!net;
 $('openq').onclick=()=>{list();$('qs').showModal()};$('openh').onclick=()=>$('how').showModal();$('addq').onclick=()=>openEdit(null);$('print').onclick=()=>print();
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('board').onclick=e=>{const b=e.target.closest('.slat');if(b)open(+b.dataset.i)};
@@ -2713,7 +2778,7 @@ $('undo').onclick=undo;$('home').onclick=menu;$('again').onclick=menu;
 const mute=()=>{muted=!muted;$('mute').textContent=muted?T().unmute:T().mute};$('mute').onclick=mute;
 const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});$('full').onclick=full;
 $('draw').onclick=()=>{const f=$('forfeit'),o=FORF[lang].filter(x=>x!==f.textContent);f.textContent=o[Math.floor(Math.random()*o.length)];f.hidden=false;$('draw').textContent=T().redraw;snd.press();push()};
-addEventListener('keydown',e=>{if($('game').hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code,m=c.match(/^(?:Digit|Numpad)([1-8])$/);
+addEventListener('keydown',e=>{if(e.code==='KeyF'&&$('game').hidden&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,select,dialog'))return full();if($('game').hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code,m=c.match(/^(?:Digit|Numpad)([1-8])$/);
 if(m)open(m[1]-1);else if(c==='KeyX')wrong();else if(c==='KeyU')undo();else if(c==='KeyN')next();else if(c==='KeyM')mute();else if(c==='KeyF')full();
 else if(c==='KeyA'||c==='KeyL')buzzIn(c==='KeyA'?0:1)});
 addEventListener('resize',lights);

@@ -14,6 +14,15 @@ On a public server anyone with the address can open the photos, so use the lapto
 Deploy this folder with the Dockerfile and port 3000. Run one instance only: the rooms live in memory.
 Phones then work on any network, because the QR codes use the site's own address.
 
+## TV and host page
+1. Connect the HDMI cable, press Windows + P and choose **Extend**.
+2. In the game, press **Open the host page**. It opens a second window with the answers: keep it on the laptop.
+3. Press **Send this to the TV** (Chrome or Edge), or drag the game window to the TV and press F.
+4. Set up the teams and start. After that, run everything from the host page.
+
+Keep both windows open. If the host page closes, the buttons come back on the big screen.
+The host page address contains a private key: do not share it with the teams.
+
 ## Host keys
 1-8 open an answer, X wrong, U undo, N next round, M sound, F full screen.
 A and L buzz for the left and right team if a phone stops working.

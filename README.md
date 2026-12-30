@@ -34,10 +34,8 @@ A and L buzz for the left and right team if a phone stops working.
 
 ## Family vote
 - `/vote`: the family picks one answer per question. Each name votes once, and answers can be changed later from the same phone.
-- `/results`: who voted, what they voted, and the button that puts the points in the game. Use the same browser that runs the game. It needs the secret key.
+- `/results`: who voted, what they voted, and the button that puts the points in the game. Use the same browser that runs the game. It opens only with Safin's private link (`نتائج التصويت.bat` on the laptop, never uploaded).
 - A question counts after 3 voters and 2 different answers. Once the votes are in the game, only counted questions are played.
 - Votes cover the built-in questions in `questions.js`, not the ones you add in the game.
 
-Before sharing the link, set up two things on the server:
-1. An environment variable `SURVEY_KEY` with a long secret. Locally the game reads it from `survey-key.txt`, which is never uploaded.
-2. A persistent volume on `/data`. Without it, every new deploy erases the votes, and the results page shows a warning.
+Before sharing the link, add a persistent volume on `/data` on the server. Without it, every new deploy erases the votes, and the results page shows a warning.

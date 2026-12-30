@@ -1,8 +1,10 @@
-// The family vote. Answers are kept in DATA_DIR/votes.json. Only the results page, with SURVEY_KEY, can read them.
+// The family vote. Answers are kept in DATA_DIR/votes.json. Only the results page, opened with Safin's private link, can read them.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { all, GUESTS } = require('./questions.js');
 const DIR = process.env.DATA_DIR || path.join(__dirname, 'data'), FILE = path.join(DIR, 'votes.json');
-const KEY = process.env.SURVEY_KEY || (() => { try { return fs.readFileSync(path.join(__dirname, 'survey-key.txt'), 'utf8').trim(); } catch { return ''; } })();
+// Fingerprint of Safin's private results link. The link itself is not in this repo and cannot be worked out from this.
+// Setting SURVEY_KEY replaces it.
+const OWNER = 'e674105723e42db0da5df81672d796a23b280e8309b439b933b5746e468ad8fa';
 const MAX = 150, clean = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
 const bank = all().map(q => ({ id: q.id, q: q.q, h: q.h || 0, o: q.h ? q.a.map(a => ({ en: a.en, ar: a.ar })) : GUESTS }));
 const allowed = new Map(bank.map(q => [q.id, new Set(q.o.map(o => o.en))]));
@@ -19,7 +21,8 @@ const save = () => {
 // In Docker, /data must be a mounted volume or the votes disappear with the next deploy.
 const lasting = () => { if (!process.env.DATA_DIR) return true; try { return fs.statSync(DIR).dev !== fs.statSync('/').dev; } catch { return false; } };
 const sha = s => crypto.createHash('sha256').update(String(s)).digest();
-const isAdmin = req => !!KEY && crypto.timingSafeEqual(sha(req.headers['x-key'] || ''), sha(KEY));
+const owner = process.env.SURVEY_KEY ? sha(process.env.SURVEY_KEY) : Buffer.from(OWNER, 'hex');
+const isAdmin = req => crypto.timingSafeEqual(sha(req.headers['x-key'] || ''), owner);
 const body = (req, done) => { let b = ''; req.setEncoding('utf8'); req.on('data', d => { b += d; if (b.length > 20000) req.destroy(); }); req.on('end', () => { try { done(JSON.parse(b) || {}); } catch { done(null); } }); };
 
 exports.handle = (req, res, u, end) => {
@@ -37,7 +40,6 @@ exports.handle = (req, res, u, end) => {
     json(200, { saved: Object.keys(a).length, of: bank.length });
   });
   if (at === 'GET /api/results' || at === 'POST /api/remove') {
-    if (!KEY) return json(503, { error: 'nokey' });
     if (!isAdmin(req)) return json(403, { error: 'key' });
     if (req.method === 'GET') return json(200, { lasting: lasting(), q: bank, voters: [...voters.values()].map(({ name, at, a }) => ({ name, at, a })) });
     return body(req, m => {

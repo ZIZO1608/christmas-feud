@@ -1,4 +1,4 @@
-/* Safin's page: who voted, what they voted, and the button that turns votes into points. */
+/* Zaven's page: who voted, what they voted, and the button that turns votes into points. */
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let key=decodeURIComponent(location.hash.replace(/^#k=/,''))||localStorage.getItem('cf_key')||'',D=null,who='',err='',info='';
 if(location.hash)history.replaceState(null,'',location.pathname);
@@ -10,8 +10,8 @@ function points(q){const top=votes(q).slice(0,q.h?8:6),n=top.reduce((s,x)=>s+x.b
 /* a question needs 3 voters and 2 different answers before the game can use it */
 const ready=q=>{const v=votes(q);return v.length>1&&v.reduce((s,x)=>s+x.by.length,0)>2};
 const usable=()=>D.q.filter(ready),people=()=>D.voters.filter(v=>Object.keys(v.a).length);
-async function load(){err='';if(key)try{const r=await api('/api/results');if(r.ok){D=await r.json();localStorage.setItem('cf_key',key)}else{D=null;err='هالصفحة لصافين بس. افتحها من ملف «نتائج التصويت» عاللابتوب.'}}catch(e){err='ما في اتصال بالسيرفر.'}draw()}
-function draw(){if(!D){$('app').innerHTML=`<h1>نتائج التصويت</h1><section><p role="alert">${err||'هالصفحة لصافين بس. افتحها من ملف «نتائج التصويت» عاللابتوب.'}</p><button data-x="load">جرّب مرة تانية</button></section>`;return}
+async function load(){err='';if(key)try{const r=await api('/api/results');if(r.ok){D=await r.json();localStorage.setItem('cf_key',key)}else{D=null;err='هالصفحة لزاوين بس. افتحها من ملف «نتائج التصويت» عاللابتوب.'}}catch(e){err='ما في اتصال بالسيرفر.'}draw()}
+function draw(){if(!D){$('app').innerHTML=`<h1>نتائج التصويت</h1><section><p role="alert">${err||'هالصفحة لزاوين بس. افتحها من ملف «نتائج التصويت» عاللابتوب.'}</p><button data-x="load">جرّب مرة تانية</button></section>`;return}
 const P=people(),U=usable(),me=D.voters.find(v=>v.name===who);
 $('app').innerHTML=`<h1>نتائج التصويت</h1>${D.lasting?'':'<p class="warn">انتبه: الأصوات بتنمحي مع أول Deploy جديد. ضيف Persistent Storage على المسار /data بـ Coolify قبل ما تبعت الرابط.</p>'}
 <section><h2>${P.length} صوّتوا، و${U.length} سؤال جاهز من ${D.q.length}</h2><div class="row"><button data-x="link">انسخ رابط التصويت</button><button data-x="load">حدّث</button><button class="main" data-x="use" ${U.length?'':'disabled'}>حط النقاط باللعبة</button></div><p role="status">${err||info||'السؤال بيصير جاهز لما يصوّتوا عليه 3 أشخاص ويطلع جوابين مختلفين. كبسة «حط النقاط» لازم تكون من نفس المتصفح اللي رح تلعبوا عليه.'}</p></section>

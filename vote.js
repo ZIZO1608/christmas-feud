@@ -1,8 +1,8 @@
-// The family vote. Answers are kept in DATA_DIR/votes.json. Only the results page, opened with Safin's private link, can read them.
+// The family vote. Answers are kept in DATA_DIR/votes.json. Only the results page, opened with Zaven's private link, can read them.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { all, GUESTS } = require('./questions.js');
 const DIR = process.env.DATA_DIR || path.join(__dirname, 'data'), FILE = path.join(DIR, 'votes.json');
-// Fingerprint of Safin's private results link. The link itself is not in this repo and cannot be worked out from this.
+// Fingerprint of Zaven's private results link. The link itself is not in this repo and cannot be worked out from this.
 // Setting SURVEY_KEY replaces it.
 const OWNER = 'e674105723e42db0da5df81672d796a23b280e8309b439b933b5746e468ad8fa';
 const MAX = 150, clean = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);

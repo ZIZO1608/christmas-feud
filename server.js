@@ -5,6 +5,9 @@ const page = f => fs.readFileSync(path.join(__dirname, f));
 const vote = require('./vote.js');
 const files = { '/': page('index.html'), '/p': page('phone.html'), '/host': page('host.html'), '/vote': page('vote.html'), '/results': page('results.html') };
 const assets = { '/questions.js': [page('questions.js'), 'text/javascript'], '/fonts.css': [page('fonts.css'), 'text/css'], '/results.js': [page('results.js'), 'text/javascript'] };
+// The recorded voice of the opening
+const VO = path.join(__dirname, 'vo');
+fs.readdirSync(VO).forEach(f => { const type = { '.mp3': 'audio/mpeg', '.js': 'text/javascript' }[path.extname(f)]; if (type) assets['/vo/' + f] = [fs.readFileSync(path.join(VO, f)), type]; });
 // Guest photos: photos/garen.jpg, photos/ani.png ... The file name is the guest's English name.
 const PICS = path.join(__dirname, 'photos'), MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const photos = () => { const m = {}; try { fs.readdirSync(PICS).forEach(f => { const e = path.extname(f).toLowerCase(); if (MIME[e]) m[path.basename(f, path.extname(f)).trim().toLowerCase()] = { file: path.join(PICS, f), type: MIME[e] }; }); } catch {} return m; };

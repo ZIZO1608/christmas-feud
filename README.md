@@ -25,8 +25,8 @@ The host page address contains a private key: do not share it with the teams.
 
 ## Opening and voice
 The show opens with Zaven's star entrance, a note, the names, a welcome and a short tour. **Next** on the host page (or the right arrow) skips a step.
-The entrance, the note and the tour are recorded in Arabic (`vo` folder), so they play in any browser and without internet. To change a sentence, edit it in `index.html` and `vo/lines.js`, then run `python vo/record.py`.
-The names, questions and answers are read by the browser. Open the game in **Microsoft Edge** with internet: it has natural Arabic voices, other browsers may have none.
+The entrance, the note, the names, the welcome and the tour are recorded in Arabic (`vo` folder), so they play in any browser and without internet. To change a sentence, edit it in `index.html` and `vo/lines.js` and replace its mp3 in `vo`.
+The questions and answers are read by the browser. A new guest needs `vo/name-....mp3` and a line in `vo/lines.js`, otherwise the browser reads all the names. Open the game in **Microsoft Edge** with internet: it has natural Arabic voices, other browsers may have none.
 Turn the voice off on the setup screen or on the host page. Put `zaven.jpg` in `photos` to show Zaven's photo in the opening.
 
 ## Host keys

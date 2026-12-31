@@ -189,6 +189,11 @@ h1,h2{font-family:var(--disp);font-weight:400;line-height:1.1}
 #td{display:flex;gap:10px}#td i{width:14px;height:14px;border-radius:50%;background:#ffffff45}#td i.on{background:var(--mustard)}
 #skip{z-index:3!important}#talk:not([hidden])~#skip,#tour:not([hidden])~#skip{color:var(--snow);font-size:1.2rem}
 .tv #notour{display:none}
+/* full screen for the TV: in the corner of every screen until the window is full screen */
+#tvfull{position:fixed;bottom:18px;inset-inline-start:22px;z-index:6;display:flex;align-items:center;gap:.5em;font-size:1.25rem}
+#tvfull svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+body:not(.tv):has(#game:not([hidden])) #tvfull{display:none}
+@media print{#tvfull{display:none}}
 
 /* phones */
 #lobby{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:3vh;padding:84px 4vw 24px;text-align:center}
@@ -304,6 +309,7 @@ dialog ol{padding-inline-start:1.3em;display:grid;gap:8px}
 <main id="end" hidden><h1 id="win"></h1><div class="fs" id="fs"></div><div id="balls" hidden></div><div id="star" hidden></div><div id="forfeit" hidden></div>
 <div class="row" style="justify-content:center"><button class="btn big" id="draw" data-t="draw"></button><button class="btn quiet big" id="again" data-t="again"></button></div></main>
 
+<button type="button" class="btn" id="tvfull" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span data-t="full"></span></button>
 <div id="bigx" aria-hidden="true"></div>
 <div id="pop" dir="auto"></div>
 <dialog id="how"><h2 data-t="how"></h2><ol id="howl"></ol><br><button class="btn" data-close data-t="close"></button></dialog>
@@ -2738,7 +2744,7 @@ good:[['On the board! No hard feelings.','طلع عاللوح! بلا زعل.'],
 steal:[['Robbery! In front of the whole family!','سرقة! وقدام كل العيلة!'],['Thieves get no dessert tonight.','الحرامية ما إلن حلو الليلة.']],
 stealX:[['The worst thieves in the family.','أفشل حرامية بالعيلة.'],['Caught with empty hands.','انمسكوا وإيديهن فاضية.']]};
 /* voice-over: uses the browser's own voices. Microsoft Edge has natural Arabic (Syria) ones. */
-const synth=window.speechSynthesis,SAY={Vatche:'Vah-cheh',Serj:'Serge',Houry:'Hoori','زاوين':'زافين'};
+const synth=window.speechSynthesis,SAY={Vatche:'Vah-cheh',Serj:'Serge',Houry:'Hoori'};
 const isAr=x=>/[\u0600-\u06FF]/.test(x);
 function voiceFor(l){if(!synth)return null;const w=l==='ar'?['ar-SY','ar-LB','ar-JO','ar']:['en-US','en-GB','en'];const score=v=>{const g=v.lang.replace('_','-'),i=w.findIndex(x=>g.startsWith(x));return i<0?-1:(w.length-i)*2+(/natural|online/i.test(v.name)?20:0)+(/laith|ليث|رامي|andrew|guy|ryan/i.test(v.name)?3:0)};return synth.getVoices().map(v=>[score(v),v]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])[0]||null}
 /* recorded sentences (vo/lines.js): the same voice in every browser, with or without internet */
@@ -2847,13 +2853,15 @@ const W=[...document.querySelectorAll('.win')],order=[0,1].flatMap(p=>Array.from
 const last=order.length-1,called=new Set(),on=n=>{const e=W[order[n]];if(!e||!live()||called.has(n))return;called.add(n);if(jump)return;snd.name(n);if(n===last){snd.win();confetti()}
 hero(e,GUESTS[order[n]],n===last,n%2?3:-3,()=>{if(!live())return;e.classList.add('lit','hop');$('roof').children[n].classList.add('on')})};
 const spoken=voiceFor('ar')?g=>g.ar:tx;let silent=false;
+/* every name is recorded: play them one by one, each with its window */
+const own=GUESTS.every(g=>CLIP.has(g.ar));
 /* six names in one sentence: no gaps, and each window lights up when its name is spoken */
-if(canSay(spoken(GUESTS[0])))for(let c=0;c<order.length&&!jump&&!silent;c+=6){const part=order.slice(c,c+6).map(i=>spoken(GUESTS[i])).map(x=>SAY[x]||x),at=[];let text='';part.forEach(x=>{at.push(text.length);text+=x+'. '});let heard=false;
+if(!own&&canSay(spoken(GUESTS[0])))for(let c=0;c<order.length&&!jump&&!silent;c+=6){const part=order.slice(c,c+6).map(i=>spoken(GUESTS[i])).map(x=>SAY[x]||x),at=[];let text='';part.forEach(x=>{at.push(text.length);text+=x+'. '});let heard=false;
 /* never wait for a voice that starts late, skips its word events or forgets to say it is done */
 await new Promise(res=>{stepOn=res;const show=k=>{on(c+k);if(k===part.length-1)iT.push(setTimeout(res,1500))},pace=()=>{if(!heard){heard=true;part.forEach((_,k)=>iT.push(setTimeout(()=>show(k),k*900)))}};iT.push(setTimeout(()=>{if(!called.has(c)){silent=true;hush();res()}},4500));say(text,{start(){on(c);iT.push(setTimeout(pace,1500))},word(e){if(e.charIndex>0)heard=true;at.forEach((p,k)=>{if(e.charIndex>=p&&!called.has(c+k))show(k)})}}).then(res)});if(!live())return;
 if(!jump&&!silent)for(let k=0;k<part.length;k++)if(!called.has(c+k)){on(c+k);await beat('',420);if(!live())return}}
-/* no voice: one name after the other, faster and faster */
-for(let n=0;n<order.length&&!jump;n++){if(called.has(n))continue;on(n);await beat('',Math.max(480,900-n*30));if(!live())return}
+/* recorded names, or no voice: one after the other, faster and faster */
+for(let n=0;n<order.length&&!jump;n++){if(called.has(n))continue;on(n);await beat('',Math.max(480,900-n*30),own?GUESTS[order[n]].ar:'');if(!live())return}
 if(!jump){await beat('',2500);if(!live())return}
 clearHeroes();$('dim').className='';$('scene').classList.add('party');[...$('roof').children].forEach(b=>b.classList.add('on'));W.forEach(e=>{e.classList.add('lit');e.classList.remove('hop')});
 const hop=n=>W.forEach((e,i)=>{e.classList.remove('hop');if(i%2===n%2){e.style.setProperty('--tilt',(i%4<2?2:-2)+'deg');void e.offsetWidth;e.classList.add('hop')}});
@@ -2899,7 +2907,8 @@ const act=a=>a==='x'?wrong():a==='n'?next():choose(+a[1]);
 $('say').onclick=e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)};
 $('undo').onclick=undo;$('home').onclick=menu;$('again').onclick=menu;
 const mute=()=>{muted=!muted;if(muted)hush();$('mute').textContent=muted?T().unmute:T().mute};$('mute').onclick=mute;
-const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});$('full').onclick=full;
+const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});$('full').onclick=$('tvfull').onclick=full;
+const fullBtn=()=>{$('tvfull').hidden=!document.fullscreenEnabled||!!document.fullscreenElement};document.addEventListener('fullscreenchange',fullBtn);fullBtn();
 $('draw').onclick=()=>{const f=$('forfeit'),o=FORF[lang].filter(x=>x!==f.textContent);f.textContent=o[Math.floor(Math.random()*o.length)];f.hidden=false;$('draw').textContent=T().redraw;snd.press();say(f.textContent);push()};
 addEventListener('keydown',e=>{if(e.code==='ArrowRight'&&!$('intro').hidden&&!e.repeat)return advance();if(e.code==='KeyF'&&$('game').hidden&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,select,dialog'))return full();if($('game').hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code,m=c.match(/^(?:Digit|Numpad)([1-8])$/);
 if(m)open(m[1]-1);else if(c==='KeyX')wrong();else if(c==='KeyU')undo();else if(c==='KeyN')next();else if(c==='KeyM')mute();else if(c==='KeyF')full();

@@ -118,7 +118,7 @@ h1,h2{font-family:var(--disp);font-weight:400;line-height:1.1}
 
 /* opening: the family house, one window per guest */
 #intro{position:fixed;inset:0;overflow:hidden;background:#062a23;z-index:5}
-#scene{position:absolute;inset:0;transform-origin:50% 90%}
+#scene{isolation:isolate;position:absolute;inset:0;transform-origin:50% 90%}
 #scene.zoom{transform:scale(15);transition:transform 2.6s cubic-bezier(.6,0,.9,.5)}
 .house{position:absolute;inset:17vh 7vw 7vh;background:#7d1526;display:grid;grid-template-rows:1fr 1fr 1.05fr;gap:2.4vh;padding:4vh 2.2vw 0}
 .house::before{content:"";position:absolute;inset:-5vh -2vw auto;height:6.4vh;background:var(--snow);border-radius:3vh 3vh 1.4vh 1.4vh}
@@ -133,6 +133,19 @@ h1,h2{font-family:var(--disp);font-weight:400;line-height:1.1}
 .win b{font:400 clamp(1rem,1.9vw,2.3rem)/1.5 var(--disp);width:100%;text-align:center;background:var(--snow);color:var(--ink);opacity:0}
 .win b.long{font-size:clamp(.7rem,1.15vw,1.4rem);line-height:2.48;white-space:nowrap}
 .win.lit{background:#ffd569}.win.lit svg,.win.lit b{opacity:1;transform:none}
+.win.hop{animation:hop .42s cubic-bezier(.3,1.5,.5,1)}
+@keyframes hop{40%{transform:translateY(-1.6vh) rotate(var(--tilt,2deg))}}
+/* every guest gets a close-up in the middle, then the window flies to its place in the house */
+#dim{position:absolute;inset:0;background:#1d060c;opacity:0;transition:opacity .6s}#dim.on{opacity:.5}
+.hero{position:absolute;left:50%;top:47%;display:grid;align-content:end;justify-items:center;container-type:inline-size;background:#ffd569;border:1.4vh solid #fff8ea;border-radius:50% 50% 0 0/26% 26% 0 0;overflow:hidden;will-change:transform}
+.hero.gold{border-color:#f0b433;background:#fff0b8}
+.hero svg{height:auto;width:74cqw;display:block}.hero img{position:absolute;inset:0;width:100%;height:calc(100% - 34cqw);object-fit:cover;object-position:50% 25%}
+.hero b{position:relative;width:100%;text-align:center;background:var(--snow);color:var(--ink);font:400 27cqw/34cqw var(--disp);white-space:nowrap}.hero b.long{font-size:15.5cqw}
+.hero.gold b{background:var(--berry);color:var(--snow)}
+/* one roof bulb for each guest */
+#roof{position:absolute;inset:1.2vh 0 auto;display:flex;justify-content:space-around;z-index:1}
+#roof i{width:1.5vh;height:2.2vh;border-radius:50%;background:#4a101b}#roof i.on{background:var(--c);box-shadow:0 0 1.4vh var(--c)}
+.party #roof i{animation:blink .5s steps(1) infinite}.party #roof i:nth-child(even){animation-delay:.25s}
 .ground{position:relative}
 .door{position:absolute;bottom:0;left:50%;width:10vw;height:88%;margin-left:-5vw;background:#ffdf86;border:.7vh solid var(--snow);border-bottom:0;border-radius:5vw 5vw 0 0;overflow:hidden;perspective:60vw}
 .leaf{position:absolute;inset:0;background:#0d6b58;transform-origin:0 50%;transition:transform 1.3s ease-in-out}
@@ -264,7 +277,8 @@ dialog ol{padding-inline-start:1.3em;display:grid;gap:8px}
 </main>
 
 <main id="intro" hidden>
-  <div id="scene"><div class="street"></div><div class="house"><div class="floor" id="f0"></div><div class="floor" id="f1"></div><div class="ground"><div class="tree a"><i style="left:46%;top:16%"></i><i style="left:38%;top:27%"></i><i style="left:57%;top:29%"></i><i style="left:30%;top:56%"></i><i style="left:48%;top:46%"></i><i style="left:64%;top:57%"></i><i style="left:20%;top:90%"></i><i style="left:42%;top:76%"></i><i style="left:60%;top:86%"></i><i style="left:78%;top:91%"></i></div><div class="tree b"><i style="left:46%;top:16%"></i><i style="left:38%;top:27%"></i><i style="left:57%;top:29%"></i><i style="left:30%;top:56%"></i><i style="left:48%;top:46%"></i><i style="left:64%;top:57%"></i><i style="left:20%;top:90%"></i><i style="left:42%;top:76%"></i><i style="left:60%;top:86%"></i><i style="left:78%;top:91%"></i></div><div class="door"><div class="leaf"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#073a2f" stroke-width="18"/><g fill="#ff5a5f"><circle cx="50" cy="16" r="6"/><circle cx="82" cy="40" r="6"/><circle cx="18" cy="40" r="6"/></g><g fill="#ffd257"><circle cx="72" cy="24" r="4"/><circle cx="28" cy="24" r="4"/><circle cx="84" cy="60" r="4"/><circle cx="16" cy="60" r="4"/></g><path d="M50 82L28 70V96ZM50 82L72 70V96Z" fill="#c22439"/></svg></div></div></div></div><canvas id="snow"></canvas></div>
+  <div id="scene"><div class="street"></div><div class="house"><div id="roof"></div><div class="floor" id="f0"></div><div class="floor" id="f1"></div><div class="ground"><div class="tree a"><i style="left:46%;top:16%"></i><i style="left:38%;top:27%"></i><i style="left:57%;top:29%"></i><i style="left:30%;top:56%"></i><i style="left:48%;top:46%"></i><i style="left:64%;top:57%"></i><i style="left:20%;top:90%"></i><i style="left:42%;top:76%"></i><i style="left:60%;top:86%"></i><i style="left:78%;top:91%"></i></div><div class="tree b"><i style="left:46%;top:16%"></i><i style="left:38%;top:27%"></i><i style="left:57%;top:29%"></i><i style="left:30%;top:56%"></i><i style="left:48%;top:46%"></i><i style="left:64%;top:57%"></i><i style="left:20%;top:90%"></i><i style="left:42%;top:76%"></i><i style="left:60%;top:86%"></i><i style="left:78%;top:91%"></i></div><div class="door"><div class="leaf"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#073a2f" stroke-width="18"/><g fill="#ff5a5f"><circle cx="50" cy="16" r="6"/><circle cx="82" cy="40" r="6"/><circle cx="18" cy="40" r="6"/></g><g fill="#ffd257"><circle cx="72" cy="24" r="4"/><circle cx="28" cy="24" r="4"/><circle cx="84" cy="60" r="4"/><circle cx="16" cy="60" r="4"/></g><path d="M50 82L28 70V96ZM50 82L72 70V96Z" fill="#c22439"/></svg></div></div></div></div><canvas id="snow"></canvas></div>
+  <div id="dim"></div>
   <div id="welcome"><h1 id="wh"></h1><button class="btn red big" id="enter" data-t="enter"></button></div>
   <div id="act" hidden><div id="sign"></div><p id="actl" aria-live="polite"></p></div>
   <div id="talk" hidden><div id="me"></div><div id="lines"></div></div>
@@ -2812,8 +2826,15 @@ await beat('',700);
 for(const [i,l] of [hello,now].entries()){if(!live()||jump)return;$('actl').textContent=l;await beat(l,1200,arabic(v[i],l))}
 if(!live()||jump)return;snd.drum();await beat('',1650);if(!live()||jump)return;
 $('sign').lastChild.textContent=name.replace('!','');$('actl').textContent=t.starSub;$('act').className='lit';snd.win();confetti();iT.push(setTimeout(()=>{if(live()&&stage==='star'&&!jump)say(arabic(v[2],name))},350));await beat('',4200)}
+const clearHeroes=()=>document.querySelectorAll('.hero').forEach(h=>h.remove());
+/* land() runs when the big window reaches its place */
+function hero(win,g,gold,tilt,land){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return land();
+const r=win.getBoundingClientRect(),h=document.createElement('div'),H=innerHeight*(gold?.78:.68),w=Math.min(H*r.width/r.height,innerWidth*.6),hh=w*r.height/r.width,name=tx(g);
+h.className='hero'+(gold?' gold':'');h.style.cssText=`width:${w}px;height:${hh}px;margin:${-hh/2}px 0 0 ${-w/2}px`;h.innerHTML=pic(g)+`<b class="${name.length>7?'long':''}">${esc(name)}</b>`;$('welcome').before(h);
+const to=`translate(${r.left+r.width/2-innerWidth*.5}px,${r.top+r.height/2-innerHeight*.47}px) scale(${r.width/w})`,ms=gold?2300:980,a=gold?.12:.24,b=gold?.82:.62;
+h.animate([{transform:`translateY(30vh) scale(.3) rotate(${tilt*4}deg)`,opacity:0,easing:'cubic-bezier(.2,1.5,.5,1)'},{transform:`rotate(${tilt}deg)`,opacity:1,offset:a},{transform:`scale(1.04) rotate(${-tilt*.4}deg)`,offset:b,easing:'cubic-bezier(.6,0,.8,.6)'},{transform:to,opacity:1}],{duration:ms,fill:'forwards'}).onfinish=()=>{h.remove();land()}}
 async function intro(){stopIntro();const my=tok,live=()=>tok===my,B=.46;place='wait';show('intro');snow();
-$('scene').className='';$('welcome').className='';$('tour').hidden=true;$('talk').hidden=true;$('lines').innerHTML='';
+$('scene').className='';$('dim').className='';clearHeroes();$('roof').innerHTML=GUESTS.map((_,i)=>`<i style="--c:${['#ffd257','#ff5a5f','#6fd6e8','#8be08b'][i%4]}"></i>`).join('');$('welcome').className='';$('tour').hidden=true;$('talk').hidden=true;$('lines').innerHTML='';
 $('me').innerHTML=pic(GUESTS.find(g=>g.en==='Zaven'));
 const N=Math.ceil(GUESTS.length/2);[0,1].forEach(k=>{$('f'+k).style.setProperty('--n',N);$('f'+k).innerHTML=GUESTS.slice(k*N,k*N+N).map(g=>`<div class="win">${pic(g)}<b class="${tx(g).length>9?'long':''}">${esc(tx(g))}</b></div>`).join('')});
 $('wh').innerHTML=T().welcome.split(' ').map((w,i)=>`<span style="--i:${i}">${esc(w)}</span>`).join(' ');
@@ -2821,16 +2842,22 @@ await entrance(live);if(!live())return;$('act').hidden=true;$('talk').hidden=fal
 setStage('talk');await beat('',500);if(!live())return;
 const lines=voted()?'talkV':'talk';for(const [i,l] of T()[lines].entries()){if(jump)break;$('lines').insertAdjacentHTML('beforeend',`<p class="${i?'':'first'}">${esc(l)}</p>`);snd.press();await beat(l,900,arabic(L.ar[lines][i],l));if(!live())return}
 if(!jump){snd.whoosh();await beat('',700);if(!live())return}
-$('talk').hidden=true;setStage('names');await beat('',700);if(!live())return;
+$('talk').hidden=true;$('dim').className='on';setStage('names');await beat('',700);if(!live())return;
 const W=[...document.querySelectorAll('.win')],order=[0,1].flatMap(p=>Array.from({length:N},(_,c)=>((c+p)%2)*N+c)).filter(i=>i<W.length);
-const on=n=>{const e=W[order[n]];if(e&&live()&&!e.classList.contains('lit')){e.classList.add('lit');if(!jump)snd.name(n)}};
-const spoken=voiceFor('ar')?g=>g.ar:tx;if(!canSay(spoken(GUESTS[0])))for(let n=0;n<order.length&&!jump;n++){on(n);await beat('',460);if(!live())return}
+const last=order.length-1,called=new Set(),on=n=>{const e=W[order[n]];if(!e||!live()||called.has(n))return;called.add(n);if(jump)return;snd.name(n);if(n===last){snd.win();confetti()}
+hero(e,GUESTS[order[n]],n===last,n%2?3:-3,()=>{if(!live())return;e.classList.add('lit','hop');$('roof').children[n].classList.add('on')})};
+const spoken=voiceFor('ar')?g=>g.ar:tx;let silent=false;
 /* six names in one sentence: no gaps, and each window lights up when its name is spoken */
-else for(let c=0;c<order.length&&!jump;c+=6){const part=order.slice(c,c+6).map(i=>spoken(GUESTS[i])).map(x=>SAY[x]||x),at=[];let text='';part.forEach(x=>{at.push(text.length);text+=x+'. '});let heard=false;
-await new Promise(res=>{stepOn=res;say(text,{start(){on(c);iT.push(setTimeout(()=>{if(!heard)part.forEach((_,k)=>iT.push(setTimeout(()=>on(c+k),k*900)))},1500))},word(e){if(e.charIndex>0)heard=true;at.forEach((p,k)=>{if(e.charIndex>=p)on(c+k)})}}).then(res)});if(!live())return;
-if(!jump)for(let k=0;k<part.length;k++)if(!W[order[c+k]].classList.contains('lit')){on(c+k);await beat('',260);if(!live())return}}
-W.forEach(e=>e.classList.add('lit'));
-for(let n=15;n<TUNE.length&&!jump;n++){const [f,d]=TUNE[n];bell(f*2,0,.7);if(n%3===0)tone(f/2,0,.6,'sine',.18);if(n===17){$('scene').classList.add('opened');snd.whoosh()}if(n===24)$('scene').classList.add('zoom');await beat('',d*B*1000);if(!live())return}
+if(canSay(spoken(GUESTS[0])))for(let c=0;c<order.length&&!jump&&!silent;c+=6){const part=order.slice(c,c+6).map(i=>spoken(GUESTS[i])).map(x=>SAY[x]||x),at=[];let text='';part.forEach(x=>{at.push(text.length);text+=x+'. '});let heard=false;
+/* never wait for a voice that starts late, skips its word events or forgets to say it is done */
+await new Promise(res=>{stepOn=res;const show=k=>{on(c+k);if(k===part.length-1)iT.push(setTimeout(res,1500))},pace=()=>{if(!heard){heard=true;part.forEach((_,k)=>iT.push(setTimeout(()=>show(k),k*900)))}};iT.push(setTimeout(()=>{if(!called.has(c)){silent=true;hush();res()}},4500));say(text,{start(){on(c);iT.push(setTimeout(pace,1500))},word(e){if(e.charIndex>0)heard=true;at.forEach((p,k)=>{if(e.charIndex>=p&&!called.has(c+k))show(k)})}}).then(res)});if(!live())return;
+if(!jump&&!silent)for(let k=0;k<part.length;k++)if(!called.has(c+k)){on(c+k);await beat('',420);if(!live())return}}
+/* no voice: one name after the other, faster and faster */
+for(let n=0;n<order.length&&!jump;n++){if(called.has(n))continue;on(n);await beat('',Math.max(480,900-n*30));if(!live())return}
+if(!jump){await beat('',2500);if(!live())return}
+clearHeroes();$('dim').className='';$('scene').classList.add('party');[...$('roof').children].forEach(b=>b.classList.add('on'));W.forEach(e=>{e.classList.add('lit');e.classList.remove('hop')});
+const hop=n=>W.forEach((e,i)=>{e.classList.remove('hop');if(i%2===n%2){e.style.setProperty('--tilt',(i%4<2?2:-2)+'deg');void e.offsetWidth;e.classList.add('hop')}});
+for(let n=8;n<TUNE.length&&!jump;n++){const [f,d]=TUNE[n];if(n<25)hop(n);bell(f*2,0,.7);if(n%3===0)tone(f/2,0,.6,'sine',.18);if(n===17){$('scene').classList.add('opened');snd.whoosh()}if(n===24)$('scene').classList.add('zoom');await beat('',d*B*1000);if(!live())return}
 $('welcome').classList.add('on');setStage('welcome');snowOn=false;snd.win();confetti();iT.push(setTimeout(()=>say(arabic(L.ar.welcome,T().welcome)),900));
 await new Promise(res=>stepOn=res);if(!live())return;
 $('tour').hidden=false;$('welcome').className='';
@@ -2838,7 +2865,7 @@ for(const [i,x] of T().tour.entries()){setStage('tour');$('tour').className='c'+
 if(i===2)iT.push(setTimeout(()=>{const d=$('demo');if(d){d.classList.add('open');snd.ding()}},1500));if(i===3)[500,1000,1500].forEach(t=>iT.push(setTimeout(()=>{if(live()&&stage==='tour'&&$('tt').textContent===x[0])tone(110,0,.25,'sawtooth',.2)},t)));
 await beat(x[1],2600,arabic(L.ar.tour[i][1],x[1]));if(!live())return;if(!jump){await beat('',700);if(!live())return}}
 lobby()}
-function stopIntro(){tok++;iT.forEach(clearTimeout);iT=[];snowOn=false;stage='';hush()}
+function stopIntro(){tok++;iT.forEach(clearTimeout);iT=[];snowOn=false;stage='';clearHeroes();hush()}
 
 function choose(k){if(busy||S.phase!=='face')return;snap();take(k);draw()}
 function next(){if(busy||S.phase!=='done')return;if(S.round>=S.total&&S.scores[0]!==S.scores[1])return finish();S.round++;newRound();startRound()}
